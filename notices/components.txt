@@ -1,0 +1,10 @@
+Sanctum Status 2.6.2
+SiNiSistar 2 Sanctum Trainer / MIT (licenses/Trainer-MIT.txt)
+Status IDs, names, risk classifications and game rules adapted from AllAbnormalMod 1.0.32 / MIT (licenses/AllAbnormalMod-MIT.txt)
+https://github.com/1579486875/SiNiSistar2-AllAbnormalMod/tree/54dd692668aa1190a03e8278f076b48bec368a9f
+MelonLoader v0.7.3 / Apache-2.0 and bundled components. See MelonLoader/Documentation/LICENSE.md and NOTICE.txt.
+https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3
+Microsoft .NET Runtime 6.0.36 win-x64. See dotnet/LICENSE.txt and dotnet/ThirdPartyNotices.txt.
+https://dotnet.microsoft.com/download/dotnet/6.0
+The game supplies its own IL2CPP interop assemblies during first launch.
+Local builds may embed the builder's FLiNG trainer button sounds (WAVE 104 and 103). These recordings are outside the trainer source code's MIT license.

@@ -12,12 +12,13 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
+using Sanctum.Status;
 
 [assembly: AssemblyTitle("SiNiSistar 2 Sanctum Trainer")]
 [assembly: AssemblyDescription("Universal IL2CPP Auto-Adapting Trainer for SiNiSistar 2")]
 [assembly: AssemblyProduct("SiNiSistar 2 Sanctum Trainer")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.6.2.0")]
+[assembly: AssemblyFileVersion("2.6.2.0")]
 
 namespace SiNiSistar2Trainer
 {
@@ -44,6 +45,9 @@ namespace SiNiSistar2Trainer
         [DllImport("kernel32.dll", SetLastError = true)]
         public static extern bool WriteProcessMemory(IntPtr hProcess, ulong lpBaseAddress, byte[] lpBuffer, int dwSize, out IntPtr lpNumberOfBytesWritten);
 
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern bool GetExitCodeProcess(IntPtr process, out uint exitCode);
+
         [DllImport("user32.dll")]
         public static extern bool SetProcessDPIAware();
 
@@ -69,62 +73,65 @@ namespace SiNiSistar2Trainer
         public int FieldInfoSize = 0x20;
         public int FieldInfoOffsetField = 0x18;
 
+        // Reject unresolved named fields at the IO boundary, before any native call.
+        internal const ulong Missing = 1UL << 63;
+
         // ManagerList
-        public ulong ManagerListInstance = 0x40;
-        public ulong MgrDebugger = 0x30;
-        public ulong MgrPlayerStatus = 0x88;
+        public ulong ManagerListInstance = Missing;
+        public ulong MgrDebugger = Missing;
+        public ulong MgrPlayerStatus = Missing;
 
         // Debugger
-        public ulong DbgCriticalPoise = 0x28;
-        public ulong DbgCriticalDamage = 0x29;
-        public ulong DbgIsOverwriteDamage = 0x2A;
-        public ulong DbgOverwriteDamageValue = 0x2C;
-        public ulong DbgIsDisableHold = 0x30;
-        public ulong DbgIsPlayerSuperTough = 0x31;
-        public ulong DbgIsNotIncrementalDefilement = 0x41;
+        public ulong DbgCriticalPoise = Missing;
+        public ulong DbgCriticalDamage = Missing;
+        public ulong DbgIsOverwriteDamage = Missing;
+        public ulong DbgOverwriteDamageValue = Missing;
+        public ulong DbgIsDisableHold = Missing;
+        public ulong DbgIsPlayerSuperTough = Missing;
+        public ulong DbgIsNotIncrementalDefilement = Missing;
 
         // PlayerStatusManager
-        public ulong PsMaxHPField = 0x28;
-        public ulong PsMaxMPField = 0x30;
-        public ulong PsAbnormalList = 0x50;
-        public ulong PsDurability = 0x58;
-        public ulong PsHP = 0x60;
-        public ulong PsMP = 0x68;
-        public ulong PsAttackLvProp = 0x148;
-        public ulong PsAttackLvRoProp = 0x150;
-        public ulong PsHpLvProp = 0x158;
-        public ulong PsHpLvRoProp = 0x160;
-        public ulong PsMpLvProp = 0x168;
-        public ulong PsMpLvRoProp = 0x170;
-        public ulong PsRelicsProp = 0x178;
-        public ulong PsRelicsRoProp = 0x180;
-        public ulong PsEnhanceParam = 0x188;
-        public ulong PsNextAdditiveRelics = 0x1A8;
+        public ulong PsMaxHPField = Missing;
+        public ulong PsMaxMPField = Missing;
+        public ulong PsAbnormalList = Missing;
+        public ulong PsDurability = Missing;
+        public ulong PsHP = Missing;
+        public ulong PsMP = Missing;
+        public ulong PsAttackLvProp = Missing;
+        public ulong PsAttackLvRoProp = Missing;
+        public ulong PsHpLvProp = Missing;
+        public ulong PsHpLvRoProp = Missing;
+        public ulong PsMpLvProp = Missing;
+        public ulong PsMpLvRoProp = Missing;
+        public ulong PsRelicsProp = Missing;
+        public ulong PsRelicsRoProp = Missing;
+        public ulong PsEnhanceParam = Missing;
+        public ulong PsNextAdditiveRelics = Missing;
 
         // BattleMainParameter
-        public ulong BmpCurrentRp = 0x10;
-        public ulong BmpMaxRp = 0x18;
-        public ulong BmpCurrentRoRp = 0x20;
-        public ulong BmpMaxRoRp = 0x28;
-        public ulong BmpDontSub = 0x34;
+        public ulong BmpCurrentRp = Missing;
+        public ulong BmpMaxRp = Missing;
+        public ulong BmpCurrentRoRp = Missing;
+        public ulong BmpMaxRoRp = Missing;
+        public ulong BmpDontSub = Missing;
 
         // UniRx ReactiveProperty / ReadOnlyReactiveProperty
-        public ulong RpValue = 0x10;
-        public ulong RoRpLatestValue = 0x14;
+        public ulong RpValue = Missing;
+        public ulong RoRpLatestValue = Missing;
 
         // EnhanceParameter & EnhanceAttack
-        public ulong EpMaxHPArray = 0x30;
-        public ulong EpMaxMPArray = 0x38;
-        public ulong EpEnhanceAttackArray = 0x40;
-        public ulong EaPowerArray = 0x18;
+        public ulong EpMaxHPArray = Missing;
+        public ulong EpMaxMPArray = Missing;
+        public ulong EpEnhanceAttackArray = Missing;
+        public ulong EaPowerArray = Missing;
 
         // AbnormalList & AbnormalData
-        public ulong AbAddedArray = 0x48;
-        public ulong AbDataType = 0x18;
-        public ulong AbDataToLevel0 = 0x31;
-        public ulong AbDataDeleteTimer = 0x34;
-        public ulong AbDataLevelRp = 0x48;
-        public ulong AbDataLevel = 0x58;
+        public ulong AbAddedArray = Missing;
+        public ulong AbDataType = Missing;
+        public ulong AbDataToLevel0 = Missing;
+        public ulong AbDataDeleteTimer = Missing;
+        public ulong AbDataLevelRp = Missing;
+        public ulong AbDataLevel = Missing;
 
         // Constants (x64 IL2CPP array header & stable enum hash)
         public const ulong ArrayLength = 0x18;
@@ -161,7 +168,7 @@ namespace SiNiSistar2Trainer
         public int HpLv;
         public int MpLv;
 
-        public int DefilementLevel;
+        public int DefilementLevel = -1;
         public bool DefilementLocked;
 
         public bool CriticalDamage;
@@ -205,8 +212,14 @@ namespace SiNiSistar2Trainer
         private int[] _origMaxHpArray = null;
         private int[] _origMaxMpArray = null;
         private readonly Dictionary<ulong, int[]> _origPowerArrays = new Dictionary<ulong, int[]>();
+        private ulong _hpTable, _mpTable;
         private ulong _samplePowerArrayPtr = 0;
-        private ulong _lastPurifiedDefPtr = 0;
+        private DateTime _nextFieldProbe;
+        private readonly HashSet<int> _changedHpLevels = new HashSet<int>();
+        private readonly HashSet<int> _changedMpLevels = new HashSet<int>();
+        private bool _changedPowerTables;
+        internal double? AppliedAttackMultiplier { get; private set; }
+        internal bool HasChangedPowerTables { get { return _changedPowerTables; } }
 
         public bool IsAttached { get { return _handle != IntPtr.Zero; } }
         public string ExePath { get { return _exePath; } }
@@ -225,6 +238,8 @@ namespace SiNiSistar2Trainer
                     Native.CloseHandle(_handle);
                     _handle = IntPtr.Zero;
                 }
+                if (writer != null) { writer.Dispose(); writer = null; }
+                routeReady = false;
                 _pid = 0;
                 _gaBase = 0;
                 _gaImageSize = 0;
@@ -238,6 +253,7 @@ namespace SiNiSistar2Trainer
                 _resolvedFieldCount = 0;
                 _fieldsResolvedCore = false;
                 _fieldsResolvedSub = false;
+                _nextFieldProbe = DateTime.MinValue;
                 _fieldsResolvedAbnormalData = false;
                 _isScanning = false;
                 _diagLines.Clear();
@@ -250,9 +266,13 @@ namespace SiNiSistar2Trainer
             _cachedEnhanceParamPtr = 0;
             _origMaxHpArray = null;
             _origMaxMpArray = null;
+            _hpTable = _mpTable = 0;
             _origPowerArrays.Clear();
             _samplePowerArrayPtr = 0;
-            _lastPurifiedDefPtr = 0;
+            _changedHpLevels.Clear();
+            _changedMpLevels.Clear();
+            _changedPowerTables = false;
+            AppliedAttackMultiplier = null;
         }
 
         public string GetDiagnosticsText()
@@ -295,7 +315,7 @@ namespace SiNiSistar2Trainer
                     for (int i = 0; i < _diagLines.Count; i++)
                         sb.AppendLine(_diagLines[i]);
                 }
-                return sb.ToString();
+                return sb.ToString().Replace("0x8000000000000000", "未识别");
             }
         }
 
@@ -308,27 +328,94 @@ namespace SiNiSistar2Trainer
             }
         }
 
+        private readonly bool discoverGame;
+        internal Func<string> SelectedDirectory;
+        internal string TargetIssue { get; private set; } = "";
+        private Mutex writer;
+        private bool routeReady, restoring;
+        private string SelectedRoot { get { return SelectedDirectory == null ? "" : SelectedDirectory() ?? ""; } }
+
+        internal static int SelectTarget(string[] roots, string selected)
+        {
+            int match = -1;
+            for (int i = 0; i < roots.Length; i++)
+            {
+                if (string.IsNullOrEmpty(roots[i])) return -1;
+                if (!string.IsNullOrEmpty(selected) && !string.Equals(roots[i].TrimEnd(Path.DirectorySeparatorChar),
+                    selected.TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase)) continue;
+                if (match != -1) return -1;
+                match = i;
+            }
+            return match;
+        }
+
+        internal bool ClaimWriter(int pid)
+        {
+            bool created;
+            var claim = new Mutex(false, @"Local\Sanctum.Trainer.Native." + pid, out created);
+            if (!created) { claim.Dispose(); return false; }
+            writer = claim;
+            return true;
+        }
+
+        internal bool TargetReady
+        {
+            get
+            {
+                if (!discoverGame) return IsAttached;
+                string selected = SelectedRoot;
+                return routeReady && IsAttached && (selected.Length == 0 ||
+                    string.Equals(Path.GetDirectoryName(_exePath),selected.TrimEnd(Path.DirectorySeparatorChar),StringComparison.OrdinalIgnoreCase));
+            }
+        }
+        internal MemoryBridge(bool discoverGame) { this.discoverGame = discoverGame; }
+
         public bool EnsureAttached()
         {
-            if (_handle != IntPtr.Zero)
+            TargetIssue = "";
+            if (IsAttached)
             {
-                try
+                uint exitCode;
+                if (!Native.GetExitCodeProcess(_handle, out exitCode) || exitCode != 259) Detach();
+            }
+            if (!discoverGame) return IsAttached;
+
+            var games = Process.GetProcessesByName("SiNiSistar2");
+            routeReady = false;
+            _accessDenied = false;
+            try
+            {
+                var roots = new string[games.Length];
+                for (int i = 0; i < games.Length; i++)
+                    roots[i] = Path.GetDirectoryName(IsAttached && games[i].Id == _pid ? _exePath : games[i].MainModule.FileName);
+                int index = SelectTarget(roots, SelectedRoot);
+                if (index < 0)
                 {
-                    Process p = Process.GetProcessById(_pid);
-                    if (!p.HasExited) return true;
+                    if (IsAttached && SelectedRoot.Length > 0 && !string.Equals(Path.GetDirectoryName(_exePath),
+                        SelectedRoot.TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase) && RestoreChangedTables()) Detach();
+                    if (games.Length > 0) TargetIssue = "请在异常状态页选择游戏目录，并确保该目录只运行一个游戏实例";
+                    return false;
                 }
-                catch { }
-                Detach();
+                var target = games[index];
+                if (IsAttached && target.Id == _pid) { routeReady = true; return true; }
+                if (IsAttached)
+                {
+                    if (!RestoreChangedTables()) { TargetIssue = "等待原游戏数值表还原后切换目录"; return false; }
+                    Detach();
+                }
+                if (!ClaimWriter(target.Id)) { TargetIssue = "另一个修改器已连接这个游戏，请先关闭该窗口"; return false; }
+                routeReady = AttachTo(target, Path.Combine(roots[index], "SiNiSistar2.exe"));
+                if (!routeReady && writer != null) { writer.Dispose(); writer = null; }
+                return routeReady;
             }
+            catch (System.ComponentModel.Win32Exception) { _accessDenied = true; return false; }
+            catch (UnauthorizedAccessException) { _accessDenied = true; return false; }
+            catch (InvalidOperationException) { return false; }
+            finally { foreach (var game in games) game.Dispose(); }
+        }
 
-            Process[] procs = Process.GetProcessesByName("SiNiSistar2");
-            if (procs.Length == 0)
-            {
-                _accessDenied = false;
-                return false;
-            }
-
-            Process target = procs[0];
+        private bool AttachTo(Process target, string exePath)
+        {
             try
             {
                 IntPtr h = Native.OpenProcess(
@@ -367,9 +454,6 @@ namespace SiNiSistar2Trainer
                     Native.CloseHandle(h);
                     return false;
                 }
-
-                string exePath = "";
-                try { exePath = target.MainModule.FileName; } catch { }
 
                 lock (_sync)
                 {
@@ -433,6 +517,7 @@ namespace SiNiSistar2Trainer
 
         private bool ReadBytes(ulong addr, byte[] buf)
         {
+            if (addr >= DynamicOffsets.Missing) return false;
             IntPtr h = _handle;
             if (h == IntPtr.Zero || addr < 0x10000) return false;
             IntPtr read;
@@ -441,6 +526,7 @@ namespace SiNiSistar2Trainer
 
         private bool WriteBytes(ulong addr, byte[] buf)
         {
+            if (addr >= DynamicOffsets.Missing) return false;
             IntPtr h = _handle;
             if (h == IntPtr.Zero || addr < 0x10000) return false;
             IntPtr written;
@@ -453,7 +539,9 @@ namespace SiNiSistar2Trainer
             byte[] buf = new byte[8];
             if (!ReadBytes(addr, buf)) return false;
             val = BitConverter.ToUInt64(buf, 0);
-            return true;
+            if (val < DynamicOffsets.Missing) return true;
+            val = 0;
+            return false;
         }
 
         private bool ReadUInt32(ulong addr, out uint val)
@@ -744,7 +832,6 @@ namespace SiNiSistar2Trainer
                         }
                         AddDiag(string.Format("通用扫描命中 ManagerList! Slot RVA=0x{0:X}, Class=0x{1:X}, 耗时 {2}ms",
                             foundSlotRva, foundClass, sw.ElapsedMilliseconds));
-                        ResolveManagerListFields();
                     }
                     else
                     {
@@ -891,8 +978,8 @@ namespace SiNiSistar2Trainer
             ulong v;
             if (map.TryGetValue(name, out v))
             {
+                if (target == DynamicOffsets.Missing) _resolvedFieldCount++;
                 target = v;
-                _resolvedFieldCount++;
                 return true;
             }
             return false;
@@ -907,7 +994,9 @@ namespace SiNiSistar2Trainer
             ApplyField(ml, "<Instance>k__BackingField", ref _off.ManagerListInstance);
             ApplyField(ml, "m_Debugger", ref _off.MgrDebugger);
             ApplyField(ml, "m_PlayerStatusManager", ref _off.MgrPlayerStatus);
-            _fieldsResolvedCore = true;
+            _fieldsResolvedCore = _off.ManagerListInstance != DynamicOffsets.Missing &&
+                _off.MgrPlayerStatus != DynamicOffsets.Missing && _off.MgrDebugger != DynamicOffsets.Missing;
+            if (!_fieldsResolvedCore) return;
             AddDiag(string.Format("ManagerList 反射解析: Instance=+0x{0:X}, Debugger=+0x{1:X}, PlayerStatus=+0x{2:X}",
                 _off.ManagerListInstance, _off.MgrDebugger, _off.MgrPlayerStatus));
         }
@@ -916,76 +1005,82 @@ namespace SiNiSistar2Trainer
         {
             if (_fieldsResolvedSub) return;
 
+            bool complete = true;
             // 1. Debugger
             ulong dbgCls;
             if (debugger > 0x10000 && ReadUInt64(debugger, out dbgCls))
             {
                 Dictionary<string, ulong> d = ReadClassFieldMap(dbgCls);
-                ApplyField(d, "<CriticalPoise>k__BackingField", ref _off.DbgCriticalPoise);
-                ApplyField(d, "<CriticalDamage>k__BackingField", ref _off.DbgCriticalDamage);
-                ApplyField(d, "<IsOverwriteDamage>k__BackingField", ref _off.DbgIsOverwriteDamage);
-                ApplyField(d, "<OverwriteDamageValue>k__BackingField", ref _off.DbgOverwriteDamageValue);
-                ApplyField(d, "<IsDisableHold>k__BackingField", ref _off.DbgIsDisableHold);
-                ApplyField(d, "<IsPlayerSuperTough>k__BackingField", ref _off.DbgIsPlayerSuperTough);
-                ApplyField(d, "<IsNotIncrementalDefilement>k__BackingField", ref _off.DbgIsNotIncrementalDefilement);
+                complete &= ApplyField(d, "<CriticalPoise>k__BackingField", ref _off.DbgCriticalPoise);
+                complete &= ApplyField(d, "<CriticalDamage>k__BackingField", ref _off.DbgCriticalDamage);
+                complete &= ApplyField(d, "<IsOverwriteDamage>k__BackingField", ref _off.DbgIsOverwriteDamage);
+                complete &= ApplyField(d, "<OverwriteDamageValue>k__BackingField", ref _off.DbgOverwriteDamageValue);
+                complete &= ApplyField(d, "<IsDisableHold>k__BackingField", ref _off.DbgIsDisableHold);
+                complete &= ApplyField(d, "<IsPlayerSuperTough>k__BackingField", ref _off.DbgIsPlayerSuperTough);
+                complete &= ApplyField(d, "<IsNotIncrementalDefilement>k__BackingField", ref _off.DbgIsNotIncrementalDefilement);
             }
+            else complete = false;
 
             // 2. PlayerStatusManager
             ulong psCls;
             if (playerStatus > 0x10000 && ReadUInt64(playerStatus, out psCls))
             {
                 Dictionary<string, ulong> p = ReadClassFieldMap(psCls);
-                ApplyField(p, "m_MaxHP", ref _off.PsMaxHPField);
-                ApplyField(p, "m_MaxMp", ref _off.PsMaxMPField);
-                ApplyField(p, "<AbnormalList>k__BackingField", ref _off.PsAbnormalList);
-                ApplyField(p, "<Durability>k__BackingField", ref _off.PsDurability);
-                ApplyField(p, "<HP>k__BackingField", ref _off.PsHP);
-                ApplyField(p, "<MP>k__BackingField", ref _off.PsMP);
-                ApplyField(p, "m_AttackLvProp", ref _off.PsAttackLvProp);
-                ApplyField(p, "<AttackLvProp>k__BackingField", ref _off.PsAttackLvRoProp);
-                ApplyField(p, "m_HpLvProp", ref _off.PsHpLvProp);
-                ApplyField(p, "<HpLvProp>k__BackingField", ref _off.PsHpLvRoProp);
-                ApplyField(p, "m_MpLvProp", ref _off.PsMpLvProp);
-                ApplyField(p, "<MpLvProp>k__BackingField", ref _off.PsMpLvRoProp);
-                ApplyField(p, "m_RelicsProp", ref _off.PsRelicsProp);
-                ApplyField(p, "<RelicsProp>k__BackingField", ref _off.PsRelicsRoProp);
-                ApplyField(p, "m_EnhanceParameter", ref _off.PsEnhanceParam);
-                ApplyField(p, "<NextAdditiveRelics>k__BackingField", ref _off.PsNextAdditiveRelics);
+                complete &= ApplyField(p, "m_MaxHP", ref _off.PsMaxHPField);
+                complete &= ApplyField(p, "m_MaxMp", ref _off.PsMaxMPField);
+                complete &= ApplyField(p, "<AbnormalList>k__BackingField", ref _off.PsAbnormalList);
+                complete &= ApplyField(p, "<Durability>k__BackingField", ref _off.PsDurability);
+                complete &= ApplyField(p, "<HP>k__BackingField", ref _off.PsHP);
+                complete &= ApplyField(p, "<MP>k__BackingField", ref _off.PsMP);
+                complete &= ApplyField(p, "m_AttackLvProp", ref _off.PsAttackLvProp);
+                complete &= ApplyField(p, "<AttackLvProp>k__BackingField", ref _off.PsAttackLvRoProp);
+                complete &= ApplyField(p, "m_HpLvProp", ref _off.PsHpLvProp);
+                complete &= ApplyField(p, "<HpLvProp>k__BackingField", ref _off.PsHpLvRoProp);
+                complete &= ApplyField(p, "m_MpLvProp", ref _off.PsMpLvProp);
+                complete &= ApplyField(p, "<MpLvProp>k__BackingField", ref _off.PsMpLvRoProp);
+                complete &= ApplyField(p, "m_RelicsProp", ref _off.PsRelicsProp);
+                complete &= ApplyField(p, "<RelicsProp>k__BackingField", ref _off.PsRelicsRoProp);
+                complete &= ApplyField(p, "m_EnhanceParameter", ref _off.PsEnhanceParam);
+                complete &= ApplyField(p, "<NextAdditiveRelics>k__BackingField", ref _off.PsNextAdditiveRelics);
             }
+            else complete = false;
 
             // 3. BattleMainParameter (via HP -> parent)
             ulong hpObj, hpCls;
             if (ReadUInt64(playerStatus + _off.PsHP, out hpObj) && hpObj > 0x10000 && ReadUInt64(hpObj, out hpCls))
             {
                 Dictionary<string, ulong> b = ReadClassFieldMap(hpCls);
-                ApplyField(b, "m_CurrentProperty", ref _off.BmpCurrentRp);
-                ApplyField(b, "m_MaxProperty", ref _off.BmpMaxRp);
-                ApplyField(b, "<CurrentProperty>k__BackingField", ref _off.BmpCurrentRoRp);
-                ApplyField(b, "<MaxProperty>k__BackingField", ref _off.BmpMaxRoRp);
-                ApplyField(b, "<DontSub>k__BackingField", ref _off.BmpDontSub);
+                complete &= ApplyField(b, "m_CurrentProperty", ref _off.BmpCurrentRp);
+                complete &= ApplyField(b, "m_MaxProperty", ref _off.BmpMaxRp);
+                complete &= ApplyField(b, "<CurrentProperty>k__BackingField", ref _off.BmpCurrentRoRp);
+                complete &= ApplyField(b, "<MaxProperty>k__BackingField", ref _off.BmpMaxRoRp);
+                complete &= ApplyField(b, "<DontSub>k__BackingField", ref _off.BmpDontSub);
             }
+            else complete = false;
 
             // 4. UniRx ReactiveProperty<int> & ReadOnlyReactiveProperty<int>
             ulong rpObj, rpCls, roObj, roCls;
             if (ReadUInt64(playerStatus + _off.PsRelicsProp, out rpObj) && rpObj > 0x10000 && ReadUInt64(rpObj, out rpCls))
             {
                 Dictionary<string, ulong> r = ReadClassFieldMap(rpCls);
-                ApplyField(r, "value", ref _off.RpValue);
+                complete &= ApplyField(r, "value", ref _off.RpValue);
             }
+            else complete = false;
             if (ReadUInt64(playerStatus + _off.PsRelicsRoProp, out roObj) && roObj > 0x10000 && ReadUInt64(roObj, out roCls))
             {
                 Dictionary<string, ulong> ro = ReadClassFieldMap(roCls);
-                ApplyField(ro, "latestValue", ref _off.RoRpLatestValue);
+                complete &= ApplyField(ro, "latestValue", ref _off.RoRpLatestValue);
             }
+            else complete = false;
 
             // 5. EnhanceParameter & EnhanceAttack
             ulong epObj, epCls;
             if (ReadUInt64(playerStatus + _off.PsEnhanceParam, out epObj) && epObj > 0x10000 && ReadUInt64(epObj, out epCls))
             {
                 Dictionary<string, ulong> e = ReadClassFieldMap(epCls);
-                ApplyField(e, "m_MaxHPArray", ref _off.EpMaxHPArray);
-                ApplyField(e, "m_MaxMPArray", ref _off.EpMaxMPArray);
-                ApplyField(e, "m_EnhanceAttackArray", ref _off.EpEnhanceAttackArray);
+                complete &= ApplyField(e, "m_MaxHPArray", ref _off.EpMaxHPArray);
+                complete &= ApplyField(e, "m_MaxMPArray", ref _off.EpMaxMPArray);
+                complete &= ApplyField(e, "m_EnhanceAttackArray", ref _off.EpEnhanceAttackArray);
 
                 ulong eaArr, ea0, eaCls;
                 if (ReadUInt64(epObj + _off.EpEnhanceAttackArray, out eaArr) && eaArr > 0x10000 &&
@@ -993,20 +1088,23 @@ namespace SiNiSistar2Trainer
                     ReadUInt64(ea0, out eaCls))
                 {
                     Dictionary<string, ulong> ea = ReadClassFieldMap(eaCls);
-                    ApplyField(ea, "m_PowerArray", ref _off.EaPowerArray);
+                    complete &= ApplyField(ea, "m_PowerArray", ref _off.EaPowerArray);
                 }
+                else complete = false;
             }
+            else complete = false;
 
             // 6. AbnormalList
             ulong abListObj, abListCls;
             if (ReadUInt64(playerStatus + _off.PsAbnormalList, out abListObj) && abListObj > 0x10000 && ReadUInt64(abListObj, out abListCls))
             {
                 Dictionary<string, ulong> al = ReadClassFieldMap(abListCls);
-                ApplyField(al, "<AddedArray>k__BackingField", ref _off.AbAddedArray);
+                complete &= ApplyField(al, "<AddedArray>k__BackingField", ref _off.AbAddedArray);
             }
+            else complete = false;
 
-            _fieldsResolvedSub = true;
-            AddDiag(string.Format("全子对象反射解析完成，累计精准匹配 {0} 个字段偏移", _resolvedFieldCount));
+            _fieldsResolvedSub = complete;
+            if (complete) AddDiag(string.Format("全子对象反射解析完成，累计精准匹配 {0} 个字段偏移", _resolvedFieldCount));
         }
 
         private void ResolveAbnormalDataFieldsIfNeeded(ulong abDataObj)
@@ -1017,12 +1115,14 @@ namespace SiNiSistar2Trainer
             Dictionary<string, ulong> a = ReadClassFieldMap(cls);
             if (a.Count > 0)
             {
-                ApplyField(a, "m_AbnormalType", ref _off.AbDataType);
-                ApplyField(a, "m_ToLevel0", ref _off.AbDataToLevel0);
-                ApplyField(a, "<DeleteTimer>k__BackingField", ref _off.AbDataDeleteTimer);
-                ApplyField(a, "m_LevelRp", ref _off.AbDataLevelRp);
-                ApplyField(a, "m_Level", ref _off.AbDataLevel);
-                _fieldsResolvedAbnormalData = true;
+                bool complete = true;
+                complete &= ApplyField(a, "m_AbnormalType", ref _off.AbDataType);
+                complete &= ApplyField(a, "m_ToLevel0", ref _off.AbDataToLevel0);
+                complete &= ApplyField(a, "<DeleteTimer>k__BackingField", ref _off.AbDataDeleteTimer);
+                complete &= ApplyField(a, "m_LevelRp", ref _off.AbDataLevelRp);
+                complete &= ApplyField(a, "m_Level", ref _off.AbDataLevel);
+                _fieldsResolvedAbnormalData = complete;
+                if (!complete) return;
                 AddDiag("AbnormalData 延迟反射解析完成");
             }
         }
@@ -1035,13 +1135,20 @@ namespace SiNiSistar2Trainer
             managerList = 0;
             debugger = 0;
             playerStatus = 0;
-            if (!IsAttached || _managerListClassPtr == 0) return false;
+            if ((!TargetReady && !restoring) || !IsAttached || _managerListClassPtr == 0) return false;
+            bool probe = DateTime.UtcNow >= _nextFieldProbe;
+            if (probe && (!_fieldsResolvedCore || !_fieldsResolvedSub))
+            {
+                _nextFieldProbe = DateTime.UtcNow.AddSeconds(1);
+                if (!_fieldsResolvedCore) ResolveManagerListFields();
+            }
+            if (_off.ManagerListInstance == DynamicOffsets.Missing || _off.MgrPlayerStatus == DynamicOffsets.Missing) return false;
             ulong staticFields;
             if (!ReadUInt64(_managerListClassPtr + _off.ClassStaticFields, out staticFields) || staticFields < 0x10000) return false;
             if (!ReadUInt64(staticFields + _off.ManagerListInstance, out managerList) || managerList < 0x10000) return false;
             ReadUInt64(managerList + _off.MgrDebugger, out debugger);
             ReadUInt64(managerList + _off.MgrPlayerStatus, out playerStatus);
-            if (playerStatus > 0x10000 && !_fieldsResolvedSub)
+            if (probe && playerStatus > 0x10000 && !_fieldsResolvedSub)
                 ResolveSubObjectFields(debugger, playerStatus);
             return playerStatus > 0x10000;
         }
@@ -1072,71 +1179,74 @@ namespace SiNiSistar2Trainer
         {
             ulong ep;
             if (!ReadUInt64(playerStatus + _off.PsEnhanceParam, out ep) || ep < 0x10000) return;
-            if (ep == _cachedEnhanceParamPtr && _origPowerArrays.Count > 0) return;
-
-            ClearEnhanceCache();
-            _cachedEnhanceParamPtr = ep;
-
-            ulong hpArrPtr, mpArrPtr, atkArrPtr;
-            if (ReadUInt64(ep + _off.EpMaxHPArray, out hpArrPtr) && hpArrPtr > 0x10000)
-                _origMaxHpArray = ReadInt32Array(hpArrPtr);
-            if (ReadUInt64(ep + _off.EpMaxMPArray, out mpArrPtr) && mpArrPtr > 0x10000)
-                _origMaxMpArray = ReadInt32Array(mpArrPtr);
-
-            if (ReadUInt64(ep + _off.EpEnhanceAttackArray, out atkArrPtr) && atkArrPtr > 0x10000)
+            if (ep != _cachedEnhanceParamPtr)
             {
-                int len;
-                if (ReadInt32(atkArrPtr + DynamicOffsets.ArrayLength, out len) && len > 0 && len <= 256)
-                {
-                    for (int i = 0; i < len; i++)
-                    {
-                        ulong eaPtr;
-                        if (!ReadUInt64(atkArrPtr + DynamicOffsets.ArrayData + (ulong)(i * 8), out eaPtr) || eaPtr < 0x10000)
-                            continue;
-                        ulong pArrPtr;
-                        if (!ReadUInt64(eaPtr + _off.EaPowerArray, out pArrPtr) || pArrPtr < 0x10000)
-                            continue;
-                        if (_origPowerArrays.ContainsKey(pArrPtr)) continue;
-                        int[] vals = ReadInt32Array(pArrPtr);
-                        if (vals != null && vals.Length > 0)
-                        {
-                            _origPowerArrays[pArrPtr] = vals;
-                            if (_samplePowerArrayPtr == 0 && vals[0] > 0)
-                                _samplePowerArrayPtr = pArrPtr;
-                        }
-                    }
-                }
+                ClearEnhanceCache();
+                _cachedEnhanceParamPtr = ep;
             }
+
+            if (_origMaxHpArray == null && ReadUInt64(ep + _off.EpMaxHPArray, out _hpTable))
+                _origMaxHpArray = ReadInt32Array(_hpTable);
+            if (_origMaxMpArray == null && ReadUInt64(ep + _off.EpMaxMPArray, out _mpTable))
+                _origMaxMpArray = ReadInt32Array(_mpTable);
+            if (_origPowerArrays.Count == 0) GetPowerTables(ep);
+        }
+
+        private HashSet<ulong> GetPowerTables(ulong ep)
+        {
+            ulong attacks;
+            int length;
+            if (!ReadUInt64(ep + _off.EpEnhanceAttackArray, out attacks) || attacks < 0x10000 ||
+                !ReadInt32(attacks + DynamicOffsets.ArrayLength, out length) || length <= 0 || length > 256)
+                return null;
+            var current = new HashSet<ulong>();
+            for (int i = 0; i < length; i++)
+            {
+                ulong entry, table;
+                if (!ReadUInt64(attacks + DynamicOffsets.ArrayData + (ulong)i * 8, out entry)) return null;
+                if (entry == 0) continue;
+                if (!ReadUInt64(entry + _off.EaPowerArray, out table)) return null;
+                if (table == 0 || !current.Add(table) || _origPowerArrays.ContainsKey(table)) continue;
+                var original = ReadInt32Array(table);
+                if (original == null) return null;
+                _origPowerArrays.Add(table, original);
+                if (_samplePowerArrayPtr == 0 && original[0] > 0) _samplePowerArrayPtr = table;
+            }
+            return current;
         }
 
         private bool FindDefilementAbnormal(ulong playerStatus, out ulong abDataPtr, out int level)
         {
             abDataPtr = 0;
-            level = 0;
+            level = -1;
             ulong abList, addedArr;
-            if (!ReadUInt64(playerStatus + _off.PsAbnormalList, out abList) || abList < 0x10000) return false;
-            if (!ReadUInt64(abList + _off.AbAddedArray, out addedArr) || addedArr < 0x10000) return false;
+            if (!ReadUInt64(playerStatus + _off.PsAbnormalList, out abList) || abList < 0x10000 ||
+                !ReadUInt64(abList + _off.AbAddedArray, out addedArr) || addedArr < 0x10000) return false;
             int len;
-            if (!ReadInt32(addedArr + DynamicOffsets.ArrayLength, out len) || len <= 0 || len > 64) return false;
+            if (!ReadInt32(addedArr + DynamicOffsets.ArrayLength, out len) || len < 0 || len > 1024) return false;
+            var entries = new byte[len * 8];
+            if (len != 0 && !ReadBytes(addedArr + DynamicOffsets.ArrayData, entries)) return false;
+            bool complete = true;
             for (int i = 0; i < len; i++)
             {
-                ulong ptr;
-                if (!ReadUInt64(addedArr + DynamicOffsets.ArrayData + (ulong)(i * 8), out ptr) || ptr < 0x10000)
-                    continue;
+                ulong ptr = BitConverter.ToUInt64(entries, i * 8);
+                if (ptr == 0) continue;
+                if (ptr < 0x10000 || ptr >= DynamicOffsets.Missing) { complete = false; continue; }
                 ResolveAbnormalDataFieldsIfNeeded(ptr);
                 int abType;
-                if (ReadInt32(ptr + _off.AbDataType, out abType) && abType == DynamicOffsets.AbnormalTypeDefilement)
-                {
-                    abDataPtr = ptr;
-                    ulong lvRp;
-                    if (ReadUInt64(ptr + _off.AbDataLevelRp, out lvRp) && lvRp > 0x10000)
-                        ReadInt32(lvRp + _off.RpValue, out level);
-                    else
-                        ReadInt32(ptr + _off.AbDataLevel, out level);
-                    return true;
-                }
+                if (!_fieldsResolvedAbnormalData || !ReadInt32(ptr + _off.AbDataType, out abType))
+                { complete = false; continue; }
+                if (abType != DynamicOffsets.AbnormalTypeDefilement) continue;
+                ulong lvRp;
+                int value;
+                if (!ReadUInt64(ptr + _off.AbDataLevelRp, out lvRp) ||
+                    !ReadInt32(lvRp == 0 ? ptr + _off.AbDataLevel : lvRp + _off.RpValue, out value)) return false;
+                abDataPtr = ptr;
+                level = value;
+                return true;
             }
-            return false;
+            if (complete) level = 0;
+            return complete;
         }
 
         private int ReadRpInt(ulong propFieldAddr)
@@ -1150,13 +1260,11 @@ namespace SiNiSistar2Trainer
 
         private bool WriteRpAndRoInt(ulong rpFieldAddr, ulong roFieldAddr, int val)
         {
-            bool ok = false;
             ulong rp, ro;
-            if (ReadUInt64(rpFieldAddr, out rp) && rp > 0x10000)
-                ok |= WriteInt32(rp + _off.RpValue, val);
-            if (ReadUInt64(roFieldAddr, out ro) && ro > 0x10000)
-                ok |= WriteInt32(ro + _off.RoRpLatestValue, val);
-            return ok;
+            if (_off.RpValue == DynamicOffsets.Missing || _off.RoRpLatestValue == DynamicOffsets.Missing ||
+                !ReadUInt64(rpFieldAddr, out rp) || rp < 0x10000 ||
+                !ReadUInt64(roFieldAddr, out ro) || ro < 0x10000) return false;
+            return WriteInt32(rp + _off.RpValue, val) && WriteInt32(ro + _off.RoRpLatestValue, val);
         }
 
         private int ReadBmpCurrent(ulong bmpPtr)
@@ -1168,13 +1276,20 @@ namespace SiNiSistar2Trainer
             return ReadRpInt(bmpPtr + _off.BmpCurrentRp);
         }
 
-        private int ReadBmpMax(ulong bmpPtr)
+        private bool TryReadBmpMax(ulong stat, out int value)
         {
-            ulong ro;
-            int val;
-            if (ReadUInt64(bmpPtr + _off.BmpMaxRoRp, out ro) && ro > 0x10000 && ReadInt32(ro + _off.RoRpLatestValue, out val))
-                return val;
-            return ReadRpInt(bmpPtr + _off.BmpMaxRp);
+            value = 0;
+            ulong prop;
+            return (ReadUInt64(stat + _off.BmpMaxRoRp, out prop) && prop >= 0x10000 &&
+                    ReadInt32(prop + _off.RoRpLatestValue, out value)) ||
+                   (ReadUInt64(stat + _off.BmpMaxRp, out prop) && prop >= 0x10000 &&
+                    ReadInt32(prop + _off.RpValue, out value));
+        }
+
+        private int ReadBmpMax(ulong stat)
+        {
+            int value;
+            return TryReadBmpMax(stat, out value) ? value : 0;
         }
 
         public GameState ReadState()
@@ -1196,7 +1311,8 @@ namespace SiNiSistar2Trainer
                 return s;
             }
 
-            s.Resolved = true;
+            s.Resolved = _off.ManagerListInstance != DynamicOffsets.Missing &&
+                _off.MgrPlayerStatus != DynamicOffsets.Missing;
             s.ResolveSummary = string.Format("{0} · {1}字段", _resolveMode, _resolvedFieldCount);
 
             ulong mgr, dbg, ps;
@@ -1234,11 +1350,6 @@ namespace SiNiSistar2Trainer
             {
                 s.DefilementLevel = defLv;
             }
-            else if (_lastPurifiedDefPtr > 0x10000)
-            {
-                WriteBool(_lastPurifiedDefPtr + _off.AbDataToLevel0, false);
-                _lastPurifiedDefPtr = 0;
-            }
 
             if (dbg > 0x10000)
             {
@@ -1269,124 +1380,81 @@ namespace SiNiSistar2Trainer
             return s;
         }
 
-        public bool SetHpCurrent(int value)
+        public bool SetHpCurrent(int value) { int actual; return SetCurrent(true, value, out actual); }
+        public bool SetMpCurrent(int value) { int actual; return SetCurrent(false, value, out actual); }
+
+        internal bool SetCurrent(bool hp, int requested, out int actual)
         {
-            ulong mgr, dbg, ps, hpPtr;
+            actual = 0;
+            ulong mgr, dbg, ps, stat, readOnly;
+            int max;
+            if (!GetManagers(out mgr, out dbg, out ps) ||
+                !ReadUInt64(ps + (hp ? _off.PsHP : _off.PsMP), out stat) || stat < 0x10000 ||
+                !TryReadBmpMax(stat, out max) || max < (hp ? 1 : 0)) return false;
+            int value = Math.Max(hp ? 1 : 0, Math.Min(requested, max));
+            return WriteRpAndRoInt(stat + _off.BmpCurrentRp, stat + _off.BmpCurrentRoRp, value) &&
+                ReadUInt64(stat + _off.BmpCurrentRoRp, out readOnly) && readOnly >= 0x10000 &&
+                ReadInt32(readOnly + _off.RoRpLatestValue, out actual);
+        }
+
+        private bool ChangeMaximum(bool hp, int? requested, bool fill)
+        {
+            ulong mgr, dbg, ps, stat, ep, table, levelProp;
+            int level, length;
             if (!GetManagers(out mgr, out dbg, out ps)) return false;
-            if (!ReadUInt64(ps + _off.PsHP, out hpPtr) || hpPtr < 0x10000) return false;
-            int max = ReadBmpMax(hpPtr);
-            if (max > 0 && value > max) value = max;
-            if (value < 1) value = 1;
-            return WriteRpAndRoInt(hpPtr + _off.BmpCurrentRp, hpPtr + _off.BmpCurrentRoRp, value);
+            if (requested.HasValue) EnsureEnhanceCache(ps);
+            var original = hp ? _origMaxHpArray : _origMaxMpArray;
+            ulong maxField = hp ? _off.PsMaxHPField : _off.PsMaxMPField;
+            if (original == null || maxField == DynamicOffsets.Missing ||
+                _off.BmpCurrentRp == DynamicOffsets.Missing || _off.BmpMaxRp == DynamicOffsets.Missing ||
+                _off.BmpMaxRoRp == DynamicOffsets.Missing || _off.BmpCurrentRoRp == DynamicOffsets.Missing ||
+                _off.RpValue == DynamicOffsets.Missing || _off.RoRpLatestValue == DynamicOffsets.Missing ||
+                !ReadUInt64(ps + _off.PsEnhanceParam, out ep) || ep != _cachedEnhanceParamPtr ||
+                !ReadUInt64(ep + (hp ? _off.EpMaxHPArray : _off.EpMaxMPArray), out table) ||
+                table != (hp ? _hpTable : _mpTable) ||
+                !ReadInt32(table + DynamicOffsets.ArrayLength, out length) || length != original.Length ||
+                !ReadUInt64(ps + (hp ? _off.PsHP : _off.PsMP), out stat) || stat < 0x10000 ||
+                !ReadUInt64(ps + (hp ? _off.PsHpLvProp : _off.PsMpLvProp), out levelProp) || levelProp < 0x10000 ||
+                !ReadInt32(levelProp + _off.RpValue, out level) || level < 1) return false;
+            int index = Math.Min(level - 1, original.Length - 1);
+            int value = requested ?? original[index];
+            var changed = hp ? _changedHpLevels : _changedMpLevels;
+            if (requested.HasValue)
+            {
+                if (!WriteInt32(table + DynamicOffsets.ArrayData + (ulong)(index * 4), value)) return false;
+                changed.Add(index);
+            }
+            else
+            {
+                foreach (int saved in changed)
+                    if (!WriteInt32(table + DynamicOffsets.ArrayData + (ulong)(saved * 4), original[saved])) return false;
+            }
+            bool ok = WriteRpAndRoInt(stat + _off.BmpMaxRp, stat + _off.BmpMaxRoRp, value) &&
+                WriteInt32(ps + maxField, value);
+            if (ok && (fill || ReadBmpCurrent(stat) > value))
+                ok = WriteRpAndRoInt(stat + _off.BmpCurrentRp, stat + _off.BmpCurrentRoRp, value);
+            if (ok && !requested.HasValue) changed.Clear();
+            return ok;
         }
 
         public bool SetHpMax(int newMax, bool alsoFillCurrent)
         {
-            if (newMax < 10) newMax = 10;
-            ulong mgr, dbg, ps, hpPtr;
-            if (!GetManagers(out mgr, out dbg, out ps)) return false;
-            if (!ReadUInt64(ps + _off.PsHP, out hpPtr) || hpPtr < 0x10000) return false;
-
-            EnsureEnhanceCache(ps);
-            bool ok = WriteRpAndRoInt(hpPtr + _off.BmpMaxRp, hpPtr + _off.BmpMaxRoRp, newMax);
-            WriteInt32(ps + _off.PsMaxHPField, newMax);
-
-            ulong ep, arrPtr;
-            if (ReadUInt64(ps + _off.PsEnhanceParam, out ep) && ep > 0x10000 &&
-                ReadUInt64(ep + _off.EpMaxHPArray, out arrPtr) && arrPtr > 0x10000)
-            {
-                int arrLen;
-                if (ReadInt32(arrPtr + DynamicOffsets.ArrayLength, out arrLen) && arrLen > 0)
-                {
-                    int lv = Math.Max(1, ReadRpInt(ps + _off.PsHpLvProp));
-                    int idx = Math.Max(0, Math.Min(arrLen - 1, lv - 1));
-                    WriteInt32(arrPtr + DynamicOffsets.ArrayData + (ulong)(idx * 4), newMax);
-                }
-            }
-            if (alsoFillCurrent || ReadBmpCurrent(hpPtr) > newMax)
-                WriteRpAndRoInt(hpPtr + _off.BmpCurrentRp, hpPtr + _off.BmpCurrentRoRp, newMax);
-            return ok;
+            return ChangeMaximum(true, Math.Max(10, newMax), alsoFillCurrent);
         }
 
         public bool RestoreMaxHp()
         {
-            ulong mgr, dbg, ps, hpPtr, ep, arrPtr;
-            if (!GetManagers(out mgr, out dbg, out ps) || _origMaxHpArray == null) return false;
-            if (ReadUInt64(ps + _off.PsEnhanceParam, out ep) && ep > 0x10000 &&
-                ReadUInt64(ep + _off.EpMaxHPArray, out arrPtr) && arrPtr > 0x10000)
-                WriteInt32Array(arrPtr, _origMaxHpArray);
-
-            int lv = Math.Max(1, ReadRpInt(ps + _off.PsHpLvProp));
-            int idx = Math.Max(0, Math.Min(_origMaxHpArray.Length - 1, lv - 1));
-            int origMax = _origMaxHpArray[idx];
-            if (ReadUInt64(ps + _off.PsHP, out hpPtr) && hpPtr > 0x10000)
-            {
-                WriteRpAndRoInt(hpPtr + _off.BmpMaxRp, hpPtr + _off.BmpMaxRoRp, origMax);
-                WriteInt32(ps + _off.PsMaxHPField, origMax);
-                if (ReadBmpCurrent(hpPtr) > origMax)
-                    WriteRpAndRoInt(hpPtr + _off.BmpCurrentRp, hpPtr + _off.BmpCurrentRoRp, origMax);
-            }
-            return true;
-        }
-
-        public bool SetMpCurrent(int value)
-        {
-            ulong mgr, dbg, ps, mpPtr;
-            if (!GetManagers(out mgr, out dbg, out ps)) return false;
-            if (!ReadUInt64(ps + _off.PsMP, out mpPtr) || mpPtr < 0x10000) return false;
-            int max = ReadBmpMax(mpPtr);
-            if (max > 0 && value > max) value = max;
-            if (value < 0) value = 0;
-            return WriteRpAndRoInt(mpPtr + _off.BmpCurrentRp, mpPtr + _off.BmpCurrentRoRp, value);
+            return ChangeMaximum(true, null, false);
         }
 
         public bool SetMpMax(int newMax, bool alsoFillCurrent)
         {
-            if (newMax < 10) newMax = 10;
-            ulong mgr, dbg, ps, mpPtr;
-            if (!GetManagers(out mgr, out dbg, out ps)) return false;
-            if (!ReadUInt64(ps + _off.PsMP, out mpPtr) || mpPtr < 0x10000) return false;
-
-            EnsureEnhanceCache(ps);
-            bool ok = WriteRpAndRoInt(mpPtr + _off.BmpMaxRp, mpPtr + _off.BmpMaxRoRp, newMax);
-            WriteInt32(ps + _off.PsMaxMPField, newMax);
-
-            ulong ep, arrPtr;
-            if (ReadUInt64(ps + _off.PsEnhanceParam, out ep) && ep > 0x10000 &&
-                ReadUInt64(ep + _off.EpMaxMPArray, out arrPtr) && arrPtr > 0x10000)
-            {
-                int arrLen;
-                if (ReadInt32(arrPtr + DynamicOffsets.ArrayLength, out arrLen) && arrLen > 0)
-                {
-                    int lv = Math.Max(1, ReadRpInt(ps + _off.PsMpLvProp));
-                    int idx = Math.Max(0, Math.Min(arrLen - 1, lv - 1));
-                    WriteInt32(arrPtr + DynamicOffsets.ArrayData + (ulong)(idx * 4), newMax);
-                }
-            }
-            if (alsoFillCurrent || ReadBmpCurrent(mpPtr) > newMax)
-                WriteRpAndRoInt(mpPtr + _off.BmpCurrentRp, mpPtr + _off.BmpCurrentRoRp, newMax);
-            return ok;
+            return ChangeMaximum(false, Math.Max(10, newMax), alsoFillCurrent);
         }
 
         public bool RestoreMaxMp()
         {
-            ulong mgr, dbg, ps, mpPtr, ep, arrPtr;
-            if (!GetManagers(out mgr, out dbg, out ps) || _origMaxMpArray == null) return false;
-            if (ReadUInt64(ps + _off.PsEnhanceParam, out ep) && ep > 0x10000 &&
-                ReadUInt64(ep + _off.EpMaxMPArray, out arrPtr) && arrPtr > 0x10000)
-                WriteInt32Array(arrPtr, _origMaxMpArray);
-
-            int lv = Math.Max(1, ReadRpInt(ps + _off.PsMpLvProp));
-            int idx = Math.Max(0, Math.Min(_origMaxMpArray.Length - 1, lv - 1));
-            int origMax = _origMaxMpArray[idx];
-            if (ReadUInt64(ps + _off.PsMP, out mpPtr) && mpPtr > 0x10000)
-            {
-                WriteRpAndRoInt(mpPtr + _off.BmpMaxRp, mpPtr + _off.BmpMaxRoRp, origMax);
-                WriteInt32(ps + _off.PsMaxMPField, origMax);
-                if (ReadBmpCurrent(mpPtr) > origMax)
-                    WriteRpAndRoInt(mpPtr + _off.BmpCurrentRp, mpPtr + _off.BmpCurrentRoRp, origMax);
-            }
-            return true;
+            return ChangeMaximum(false, null, false);
         }
 
         public bool SetHpDontSub(bool enabled) { return SetBmpDontSub(_off.PsHP, enabled); }
@@ -1398,7 +1466,7 @@ namespace SiNiSistar2Trainer
             ulong mgr, dbg, ps, bmpPtr;
             if (!GetManagers(out mgr, out dbg, out ps)) return false;
             if (!ReadUInt64(ps + bmpFieldOff, out bmpPtr) || bmpPtr < 0x10000) return false;
-            return WriteBool(bmpPtr + _off.BmpDontSub, enabled);
+            return SetVerifiedFlag(bmpPtr + _off.BmpDontSub, enabled);
         }
 
         public bool SetLockDefilement(bool enabled) { return SetDbgBool(_off.DbgIsNotIncrementalDefilement, enabled); }
@@ -1411,15 +1479,27 @@ namespace SiNiSistar2Trainer
         {
             ulong mgr, dbg, ps;
             if (!GetManagers(out mgr, out dbg, out ps) || dbg < 0x10000) return false;
-            return WriteBool(dbg + fieldOff, enabled);
+            return SetVerifiedFlag(dbg + fieldOff, enabled);
+        }
+
+        private bool SetVerifiedFlag(ulong address, bool enabled)
+        {
+            bool actual;
+            return WriteBool(address, enabled) && ReadBool(address, out actual) && actual == enabled;
         }
 
         public bool SetOverwriteDamage(bool enabled, int damageValue)
         {
             ulong mgr, dbg, ps;
             if (!GetManagers(out mgr, out dbg, out ps) || dbg < 0x10000) return false;
-            WriteInt32(dbg + _off.DbgOverwriteDamageValue, Math.Max(1, damageValue));
-            return WriteBool(dbg + _off.DbgIsOverwriteDamage, enabled);
+            if (enabled)
+            {
+                int actual;
+                if (_off.DbgIsOverwriteDamage == DynamicOffsets.Missing ||
+                    !WriteInt32(dbg + _off.DbgOverwriteDamageValue, Math.Max(1, damageValue)) ||
+                    !ReadInt32(dbg + _off.DbgOverwriteDamageValue, out actual) || actual != Math.Max(1, damageValue)) return false;
+            }
+            return SetVerifiedFlag(dbg + _off.DbgIsOverwriteDamage, enabled);
         }
 
         public bool SetRelics(int target)
@@ -1431,8 +1511,8 @@ namespace SiNiSistar2Trainer
             bool hpAlive = ReadUInt64(ps + _off.PsHP, out hpPtr) && hpPtr > 0x10000 && ReadBmpCurrent(hpPtr) > 0;
             if (hpAlive)
             {
-                WriteRpAndRoInt(ps + _off.PsRelicsProp, ps + _off.PsRelicsRoProp, target - 1);
-                return WriteInt32(ps + _off.PsNextAdditiveRelics, 1);
+                return _off.PsNextAdditiveRelics != DynamicOffsets.Missing &&
+                    WriteRpAndRoInt(ps + _off.PsRelicsProp, ps + _off.PsRelicsRoProp, target - 1) && WriteInt32(ps + _off.PsNextAdditiveRelics, 1);
             }
             return WriteRpAndRoInt(ps + _off.PsRelicsProp, ps + _off.PsRelicsRoProp, target);
         }
@@ -1441,6 +1521,9 @@ namespace SiNiSistar2Trainer
         {
             ulong mgr, dbg, ps;
             if (!GetManagers(out mgr, out dbg, out ps)) return false;
+            if (_off.PsAttackLvProp == DynamicOffsets.Missing || _off.PsAttackLvRoProp == DynamicOffsets.Missing ||
+                _off.PsHpLvProp == DynamicOffsets.Missing || _off.PsHpLvRoProp == DynamicOffsets.Missing ||
+                _off.PsMpLvProp == DynamicOffsets.Missing || _off.PsMpLvRoProp == DynamicOffsets.Missing) return false;
             attackLv = Math.Max(1, Math.Min(99, attackLv));
             hpLv = Math.Max(1, Math.Min(99, hpLv));
             mpLv = Math.Max(1, Math.Min(99, mpLv));
@@ -1455,23 +1538,31 @@ namespace SiNiSistar2Trainer
         {
             ulong mgr, dbg, ps;
             if (!GetManagers(out mgr, out dbg, out ps)) return false;
-            EnsureEnhanceCache(ps);
-            if (_origPowerArrays.Count == 0) return false;
+            if (multiplier != 1 || !_changedPowerTables) EnsureEnhanceCache(ps);
 
             multiplier = Math.Max(0.1, Math.Min(1000.0, multiplier));
-            bool anyOk = false;
-            foreach (KeyValuePair<ulong, int[]> kv in _origPowerArrays)
+            ulong current;
+            if (!ReadUInt64(ps + _off.PsEnhanceParam, out current) || current != _cachedEnhanceParamPtr) return false;
+            var tables = GetPowerTables(current);
+            if (tables == null || tables.Count == 0) return false;
+            bool allOk = true;
+            foreach (ulong table in tables)
             {
-                int[] orig = kv.Value;
+                int[] orig = _origPowerArrays[table];
                 int[] scaled = new int[orig.Length];
                 for (int i = 0; i < orig.Length; i++)
                 {
                     if (orig[i] <= 0) scaled[i] = orig[i];
                     else scaled[i] = Math.Max(1, (int)Math.Round(orig[i] * multiplier));
                 }
-                anyOk |= WriteInt32Array(kv.Key, scaled);
+                if (!WriteInt32Array(table, scaled)) { allOk = false; continue; }
+                _changedPowerTables = true;
+                var actual = ReadInt32Array(table);
+                if (actual == null || !System.Linq.Enumerable.SequenceEqual(scaled, actual)) allOk = false;
             }
-            return anyOk;
+            AppliedAttackMultiplier = allOk ? (double?)multiplier : null;
+            if (allOk && multiplier == 1) _changedPowerTables = false;
+            return allOk;
         }
 
         public bool DecreaseDefilement(bool purifyAll)
@@ -1481,26 +1572,25 @@ namespace SiNiSistar2Trainer
             if (!GetManagers(out mgr, out dbg, out ps)) return false;
             if (!FindDefilementAbnormal(ps, out abPtr, out lv) || abPtr < 0x10000) return false;
 
-            WriteBool(abPtr + _off.AbDataToLevel0, purifyAll);
-            if (purifyAll) _lastPurifiedDefPtr = abPtr;
+            if (!_fieldsResolvedAbnormalData || !WriteBool(abPtr + _off.AbDataToLevel0, purifyAll)) return false;
             return WriteFloat(abPtr + _off.AbDataDeleteTimer, 0.0001f);
         }
 
-        public void ResetAllNativeFlags()
+        internal bool RestoreChangedTables()
         {
-            if (!IsAttached) return;
-            SetHpDontSub(false);
-            SetMpDontSub(false);
-            SetDurabilityDontSub(false);
-            SetLockDefilement(false);
-            SetCriticalDamage(false);
-            SetCriticalPoise(false);
-            SetOverwriteDamage(false, 999);
-            SetDisableHold(false);
-            SetSuperTough(false);
-            ApplyAttackMultiplier(1.0);
-            RestoreMaxHp();
-            RestoreMaxMp();
+            if (_changedHpLevels.Count == 0 && _changedMpLevels.Count == 0 && !_changedPowerTables) return true;
+            uint exitCode;
+            if (IsAttached && Native.GetExitCodeProcess(_handle, out exitCode) && exitCode != 259) return true;
+            restoring = true;
+            try
+            {
+                bool ok = true;
+                if (_changedHpLevels.Count != 0) ok &= RestoreMaxHp();
+                if (_changedMpLevels.Count != 0) ok &= RestoreMaxMp();
+                if (_changedPowerTables) ok &= ApplyAttackMultiplier(1.0);
+                return ok;
+            }
+            finally { restoring = false; }
         }
     }
 
@@ -1553,6 +1643,12 @@ namespace SiNiSistar2Trainer
 
     internal sealed class GothicButton : Control
     {
+        protected override void OnClick(EventArgs e)
+        {
+            FeedbackSound.Play(true);
+            base.OnClick(e);
+        }
+
         public Color FillNormal { get; set; }
         public Color FillHover { get; set; }
         public Color BorderNormal { get; set; }
@@ -1636,7 +1732,13 @@ namespace SiNiSistar2Trainer
 
         protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
         protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
-        protected override void OnClick(EventArgs e) { Checked = !Checked; base.OnClick(e); }
+        internal void ToggleFromInput()
+        {
+            bool next = !Checked;
+            FeedbackSound.Play(next);
+            Checked = next;
+        }
+        protected override void OnClick(EventArgs e) { ToggleFromInput(); base.OnClick(e); }
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -1828,28 +1930,31 @@ namespace SiNiSistar2Trainer
     // =========================================================================
     //  MAIN TRAINER WINDOW
     // =========================================================================
-    public sealed class TrainerForm : Form
+    public sealed partial class TrainerForm : Form
     {
         private readonly float _dpi = 1.0f;
-        private readonly MemoryBridge _mem = new MemoryBridge();
+        private readonly MemoryBridge _mem;
         private readonly System.Windows.Forms.Timer _pollTimer = new System.Windows.Forms.Timer();
 
         // Sticky user states (auto-reapplied on scene transitions / game reload)
-        private bool _wantLockHp;
-        private bool _wantLockMp;
-        private bool _wantLockDefilement;
-        private bool _wantOneHitKill;
-        private bool _wantOverwriteDmg;
+        private sealed class NativeSwitch
+        {
+            internal GothicSwitch Control;
+            internal string Name;
+            internal Func<bool, bool> Write;
+            internal Func<GameState, bool> Read;
+            internal bool Requested;
+            internal bool Pending;
+        }
+        private readonly List<NativeSwitch> _nativeSwitches = new List<NativeSwitch>();
         private int _wantOverwriteDmgVal = 999;
-        private bool _wantDisableHold;
-        private bool _wantSuperTough;
-        private bool _wantCritPoise;
-        private bool _wantLockDurability;
         private double _currentAtkMult = 1.0;
+        private bool _atkPending;
         private int? _customMaxHp = null;
         private int? _customMaxMp = null;
         private bool _suppressEvents = false;
         private bool _hotkeysEnabled = true;
+        private readonly List<int> _registeredHotkeys = new List<int>();
         private bool _wasInGame = false;
 
         // UI controls
@@ -1902,8 +2007,11 @@ namespace SiNiSistar2Trainer
         private const int HK_PURIFY_DEF = 104;
         private const int HK_ONE_HIT = 105;
 
-        public TrainerForm()
+        public TrainerForm() : this(true) { }
+
+        internal TrainerForm(bool monitorGame)
         {
+            _mem = new MemoryBridge(monitorGame);
             using (Graphics g = CreateGraphics())
                 _dpi = Math.Max(1.0f, g.DpiX / 96.0f);
 
@@ -1920,13 +2028,17 @@ namespace SiNiSistar2Trainer
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
             BuildUI();
+            BuildPages(monitorGame);
+            BuildOverlayButton();
             ApplyDarkTitleBar();
 
             _pollTimer.Interval = 250;
             _pollTimer.Tick += OnPollTick;
-            _pollTimer.Start();
-
-            Shown += delegate { RegisterHotkeys(); OnPollTick(null, EventArgs.Empty); };
+            if (monitorGame)
+            {
+                _pollTimer.Start();
+                Shown += delegate { RegisterHotkeys(); OnPollTick(null, EventArgs.Empty); };
+            }
             FormClosing += delegate
             {
                 _pollTimer.Stop();
@@ -1935,8 +2047,45 @@ namespace SiNiSistar2Trainer
             };
         }
 
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (!_mem.RestoreChangedTables() && e.CloseReason == CloseReason.UserClosing &&
+                MessageBox.Show(this, "当前无法还原本窗口修改的数值表。可以等游戏回到存档后重试。仍要退出吗？",
+                    "数值表尚未还原", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                    MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            {
+                e.Cancel = true;
+                return;
+            }
+            base.OnFormClosing(e);
+        }
+
         private int S(int px) { return (int)Math.Round(px * _dpi); }
 
+        private void BuildPages(bool monitorGame)
+        {
+            var original = new Control[Controls.Count];
+            Controls.CopyTo(original, 0);
+            var tabs = new TrainerTabs { Dock = DockStyle.Fill, SizeMode = TabSizeMode.Fixed, ItemSize = new Size(S(100), S(30)) };
+            var basic = new TabPage("常规") { BackColor = Theme.BgAbyss, AutoScroll = true };
+            var statuses = new TabPage("异常状态") { BackColor = Theme.BgAbyss };
+            basic.Controls.AddRange(original);
+            tabs.TabPages.Add(basic);
+            tabs.TabPages.Add(statuses);
+            var statusPage = monitorGame ? new StatusPage() : new StatusPage(new string[0]);
+            _mem.SelectedDirectory = () => statusPage.GameDirectory;
+            statusPage.DirectoryChanged += OnGameDirectoryChanged;
+            statuses.Controls.Add(statusPage);
+            var arena = new TabPage("斗蛐蛐") { BackColor = Theme.BgAbyss };
+            arena.Controls.Add(new ArenaPage(() => statusPage.GameDirectory));
+            tabs.TabPages.Add(arena);
+            var travel = new TabPage("移动与传送") { BackColor = Theme.BgAbyss };
+            travel.Controls.Add(new TravelPage(() => statusPage.GameDirectory));
+            tabs.TabPages.Add(travel);
+            Controls.Add(tabs);
+            var area = Screen.FromControl(this).WorkingArea;
+            ClientSize = new Size(Math.Min(S(610), area.Width - S(20)), Math.Min(S(804), area.Height - S(50)));
+        }
         private void ApplyDarkTitleBar()
         {
             try
@@ -1950,21 +2099,35 @@ namespace SiNiSistar2Trainer
         private void RegisterHotkeys()
         {
             UnregisterHotkeys();
-            if (!_hotkeysEnabled) return;
-            Native.RegisterHotKey(Handle, HK_LOCK_HP, Native.MOD_NONE, (uint)Keys.F1);
-            Native.RegisterHotKey(Handle, HK_LOCK_MP, Native.MOD_NONE, (uint)Keys.F2);
-            Native.RegisterHotKey(Handle, HK_LOCK_DEF, Native.MOD_NONE, (uint)Keys.F3);
-            Native.RegisterHotKey(Handle, HK_PURIFY_DEF, Native.MOD_NONE, (uint)Keys.F4);
-            Native.RegisterHotKey(Handle, HK_ONE_HIT, Native.MOD_NONE, (uint)Keys.F5);
+            RegisterAvailableHotkeys((id, key) => Native.RegisterHotKey(Handle, id, Native.MOD_NONE, (uint)key));
+        }
+
+        private void RegisterAvailableHotkeys(Func<int,Keys,bool> register)
+        {
+            if (!_hotkeysEnabled)
+            {
+                _swHotkeys.LabelText = "全局热键 F1~F5";
+                _swHotkeys.Invalidate();
+                SetFooter("全局热键已暂停");
+                return;
+            }
+            var failed = new List<string>();
+            for (int i = 0; i < 5; i++)
+            {
+                int id = HK_LOCK_HP + i;
+                var key = (Keys)((int)Keys.F1 + i);
+                if (register(id, key)) _registeredHotkeys.Add(id);
+                else failed.Add(key.ToString());
+            }
+            _swHotkeys.LabelText = failed.Count == 0 ? "全局热键 F1~F5" : "可用热键 " + _registeredHotkeys.Count + "/5";
+            _swHotkeys.Invalidate();
+            SetFooter(failed.Count == 0 ? "全局热键 F1–F5 已启用" : "热键注册失败：" + string.Join("、", failed) + "。释放占用后可重新启用。");
         }
 
         private void UnregisterHotkeys()
         {
-            Native.UnregisterHotKey(Handle, HK_LOCK_HP);
-            Native.UnregisterHotKey(Handle, HK_LOCK_MP);
-            Native.UnregisterHotKey(Handle, HK_LOCK_DEF);
-            Native.UnregisterHotKey(Handle, HK_PURIFY_DEF);
-            Native.UnregisterHotKey(Handle, HK_ONE_HIT);
+            foreach (int id in _registeredHotkeys) Native.UnregisterHotKey(Handle, id);
+            _registeredHotkeys.Clear();
         }
 
         protected override void WndProc(ref Message m)
@@ -1972,11 +2135,12 @@ namespace SiNiSistar2Trainer
             if (m.Msg == Native.WM_HOTKEY)
             {
                 int id = m.WParam.ToInt32();
-                if (id == HK_LOCK_HP) _swLockHp.Checked = !_swLockHp.Checked;
-                else if (id == HK_LOCK_MP) _swLockMp.Checked = !_swLockMp.Checked;
-                else if (id == HK_LOCK_DEF) _swLockDef.Checked = !_swLockDef.Checked;
-                else if (id == HK_PURIFY_DEF) DoPurifyDefilement(true);
-                else if (id == HK_ONE_HIT) _swOneHitKill.Checked = !_swOneHitKill.Checked;
+                if (!_registeredHotkeys.Contains(id)) { base.WndProc(ref m); return; }
+                if (id == HK_LOCK_HP) _swLockHp.ToggleFromInput();
+                else if (id == HK_LOCK_MP) _swLockMp.ToggleFromInput();
+                else if (id == HK_LOCK_DEF) _swLockDef.ToggleFromInput();
+                else if (id == HK_PURIFY_DEF) { FeedbackSound.Play(true); DoPurifyDefilement(true); }
+                else if (id == HK_ONE_HIT) _swOneHitKill.ToggleFromInput();
             }
             base.WndProc(ref m);
         }
@@ -2098,7 +2262,7 @@ namespace SiNiSistar2Trainer
             {
                 _hotkeysEnabled = _swHotkeys.Checked;
                 RegisterHotkeys();
-                SetFooter(_hotkeysEnabled ? "全局热键已启用 (F1锁血 / F2锁蓝 / F3锁污秽 / F4净化 / F5秒杀)" : "全局热键已暂停");
+
             };
             _banner.Controls.Add(_swHotkeys);
 
@@ -2126,13 +2290,7 @@ namespace SiNiSistar2Trainer
             _lblHpVal = new Label { Text = "HP   -- / --", Location = new Point(S(14), S(38)), Size = new Size(S(210), S(20)), ForeColor = Theme.TextPrimary, Font = new Font("Microsoft YaHei UI", 9.0f, FontStyle.Bold) };
             _swLockHp = new GothicSwitch("锁血 · 原生免扣血 [F1]", Theme.CrimsonMain, S(220), S(22));
             _swLockHp.Location = new Point(S(330), S(37));
-            _swLockHp.CheckedChanged += delegate
-            {
-                if (_suppressEvents) return;
-                _wantLockHp = _swLockHp.Checked;
-                _mem.SetHpDontSub(_wantLockHp);
-                SetFooter(_wantLockHp ? "已开启锁血 (原生 HP.DontSub)" : "已关闭锁血");
-            };
+            BindNativeSwitch(_swLockHp, "锁血", _mem.SetHpDontSub, st => st.HpDontSub);
 
             _barHp = new GothicBar(Color.FromArgb(124, 34, 56), Theme.CrimsonHover, 100, 1);
             _barHp.Location = new Point(S(14), S(62));
@@ -2140,11 +2298,11 @@ namespace SiNiSistar2Trainer
 
             Label lHpCur = new Label { Text = "当前", Location = new Point(S(14), S(79)), AutoSize = true, ForeColor = Theme.TextSecondary };
             _stHpCur = MakeStepper(48, 75, 96, 26, 1, 99999, 100, 0, 10);
-            _stHpCur.ValueCommitted += delegate { if (_mem.SetHpCurrent((int)_stHpCur.Value)) SetFooter("已写入当前 HP = " + (int)_stHpCur.Value); };
+            _stHpCur.ValueCommitted += delegate { ApplyCurrent(true, false); };
             GothicButton bSetHpCur = BtnStone("应用", 150, 75, 52, 26);
-            bSetHpCur.Click += delegate { if (_mem.SetHpCurrent((int)_stHpCur.Value)) SetFooter("已写入当前 HP = " + (int)_stHpCur.Value); };
+            bSetHpCur.Click += delegate { ApplyCurrent(true, false); };
             GothicButton bFullHp = BtnCrimson("回满", 208, 75, 54, 26);
-            bFullHp.Click += delegate { GameState st = _mem.ReadState(); if (st.InGame && _mem.SetHpCurrent(st.HpMax)) SetFooter("HP 已恢复至上限 (" + st.HpMax + ")"); };
+            bFullHp.Click += delegate { ApplyCurrent(true, true); };
 
             Label lHpMax = new Label { Text = "上限", Location = new Point(S(284), S(79)), AutoSize = true, ForeColor = Theme.TextSecondary };
             _stHpMax = MakeStepper(318, 75, 100, 26, 10, 99999, 100, 0, 20);
@@ -2158,13 +2316,7 @@ namespace SiNiSistar2Trainer
             _lblMpVal = new Label { Text = "MP   -- / --", Location = new Point(S(14), S(112)), Size = new Size(S(210), S(20)), ForeColor = Theme.TextPrimary, Font = new Font("Microsoft YaHei UI", 9.0f, FontStyle.Bold) };
             _swLockMp = new GothicSwitch("锁蓝 · 无限箭矢魔法 [F2]", Theme.VioletMain, S(220), S(22));
             _swLockMp.Location = new Point(S(330), S(111));
-            _swLockMp.CheckedChanged += delegate
-            {
-                if (_suppressEvents) return;
-                _wantLockMp = _swLockMp.Checked;
-                _mem.SetMpDontSub(_wantLockMp);
-                SetFooter(_wantLockMp ? "已开启锁蓝 / 无限箭矢 (原生 MP.DontSub)" : "已关闭锁蓝");
-            };
+            BindNativeSwitch(_swLockMp, "锁蓝", _mem.SetMpDontSub, st => st.MpDontSub);
 
             _barMp = new GothicBar(Color.FromArgb(74, 56, 120), Theme.VioletMain, 100, 1);
             _barMp.Location = new Point(S(14), S(136));
@@ -2172,11 +2324,11 @@ namespace SiNiSistar2Trainer
 
             Label lMpCur = new Label { Text = "当前", Location = new Point(S(14), S(153)), AutoSize = true, ForeColor = Theme.TextSecondary };
             _stMpCur = MakeStepper(48, 149, 96, 26, 0, 99999, 100, 0, 10);
-            _stMpCur.ValueCommitted += delegate { if (_mem.SetMpCurrent((int)_stMpCur.Value)) SetFooter("已写入当前 MP = " + (int)_stMpCur.Value); };
+            _stMpCur.ValueCommitted += delegate { ApplyCurrent(false, false); };
             GothicButton bSetMpCur = BtnStone("应用", 150, 149, 52, 26);
-            bSetMpCur.Click += delegate { if (_mem.SetMpCurrent((int)_stMpCur.Value)) SetFooter("已写入当前 MP = " + (int)_stMpCur.Value); };
+            bSetMpCur.Click += delegate { ApplyCurrent(false, false); };
             GothicButton bFullMp = BtnViolet("回满", 208, 149, 54, 26);
-            bFullMp.Click += delegate { GameState st = _mem.ReadState(); if (st.InGame && _mem.SetMpCurrent(st.MpMax)) SetFooter("MP 已恢复至上限 (" + st.MpMax + ")"); };
+            bFullMp.Click += delegate { ApplyCurrent(false, true); };
 
             Label lMpMax = new Label { Text = "上限", Location = new Point(S(284), S(153)), AutoSize = true, ForeColor = Theme.TextSecondary };
             _stMpMax = MakeStepper(318, 149, 100, 26, 10, 99999, 100, 0, 20);
@@ -2201,13 +2353,7 @@ namespace SiNiSistar2Trainer
             _lblDefVal = new Label { Text = "当前污秽度:  0 / 10  (纯净)", Location = new Point(S(14), S(39)), Size = new Size(S(240), S(20)), ForeColor = Theme.TextPrimary, Font = new Font("Microsoft YaHei UI", 9.0f, FontStyle.Bold) };
             _swLockDef = new GothicSwitch("锁定污秽 · 免疫累积 [F3]", Theme.CrimsonMain, S(220), S(22));
             _swLockDef.Location = new Point(S(330), S(38));
-            _swLockDef.CheckedChanged += delegate
-            {
-                if (_suppressEvents) return;
-                _wantLockDefilement = _swLockDef.Checked;
-                _mem.SetLockDefilement(_wantLockDefilement);
-                SetFooter(_wantLockDefilement ? "已锁定污秽值 (免疫新增污秽)" : "已解除污秽锁定");
-            };
+            BindNativeSwitch(_swLockDef, "锁定污秽", _mem.SetLockDefilement, st => st.DefilementLocked);
 
             _barDef = new GothicBar(Theme.PlumDefile, Color.FromArgb(174, 96, 196), 10, 10);
             _barDef.Location = new Point(S(14), S(67));
@@ -2250,14 +2396,9 @@ namespace SiNiSistar2Trainer
 
             _swOverwriteDmg = new GothicSwitch("固定伤害覆盖", Theme.VioletMain, S(130), S(22));
             _swOverwriteDmg.Location = new Point(S(14), S(100));
-            _swOverwriteDmg.CheckedChanged += delegate
-            {
-                if (_suppressEvents) return;
-                _wantOverwriteDmg = _swOverwriteDmg.Checked;
-                _wantOverwriteDmgVal = (int)_stOverwriteDmg.Value;
-                _mem.SetOverwriteDamage(_wantOverwriteDmg, _wantOverwriteDmgVal);
-                SetFooter(_wantOverwriteDmg ? "已开启固定伤害覆盖 = " + _wantOverwriteDmgVal : "已关闭固定伤害覆盖");
-            };
+            BindNativeSwitch(_swOverwriteDmg, "固定伤害覆盖",
+                enabled => _mem.SetOverwriteDamage(enabled, _wantOverwriteDmgVal),
+                st => st.IsOverwriteDamage);
 
             _stOverwriteDmg = MakeStepper(148, 98, 98, 26, 1, 9999999, 999, 0, 100);
             _stOverwriteDmg.ValueCommitted += delegate { ApplyOverwriteDamage(); };
@@ -2266,13 +2407,7 @@ namespace SiNiSistar2Trainer
 
             _swOneHitKill = new GothicSwitch("一击必杀 · 秒杀敌人 [F5]", Theme.CrimsonMain, S(210), S(22));
             _swOneHitKill.Location = new Point(S(330), S(100));
-            _swOneHitKill.CheckedChanged += delegate
-            {
-                if (_suppressEvents) return;
-                _wantOneHitKill = _swOneHitKill.Checked;
-                _mem.SetCriticalDamage(_wantOneHitKill);
-                SetFooter(_wantOneHitKill ? "已开启一击必杀 (仅对敌人)" : "已关闭一击必杀");
-            };
+            BindNativeSwitch(_swOneHitKill, "一击必杀", _mem.SetCriticalDamage, st => st.CriticalDamage);
 
             cardAtk.Controls.AddRange(new Control[]
             {
@@ -2322,43 +2457,19 @@ namespace SiNiSistar2Trainer
             // 4 Blessing Switches
             _swDisableHold = new GothicSwitch("防抓取 / 免束缚", Theme.VioletMain, S(136), S(22));
             _swDisableHold.Location = new Point(S(14), S(124));
-            _swDisableHold.CheckedChanged += delegate
-            {
-                if (_suppressEvents) return;
-                _wantDisableHold = _swDisableHold.Checked;
-                _mem.SetDisableHold(_wantDisableHold);
-                SetFooter(_wantDisableHold ? "已开启防抓取 / 免束缚" : "已关闭防抓取");
-            };
+            BindNativeSwitch(_swDisableHold, "防抓取", _mem.SetDisableHold, st => st.IsDisableHold);
 
             _swSuperTough = new GothicSwitch("霸体 / 免硬直", Theme.VioletMain, S(128), S(22));
             _swSuperTough.Location = new Point(S(162), S(124));
-            _swSuperTough.CheckedChanged += delegate
-            {
-                if (_suppressEvents) return;
-                _wantSuperTough = _swSuperTough.Checked;
-                _mem.SetSuperTough(_wantSuperTough);
-                SetFooter(_wantSuperTough ? "已开启霸体 / 免硬直" : "已关闭霸体");
-            };
+            BindNativeSwitch(_swSuperTough, "霸体", _mem.SetSuperTough, st => st.IsPlayerSuperTough);
 
             _swCritPoise = new GothicSwitch("必定破韧", Theme.VioletMain, S(104), S(22));
             _swCritPoise.Location = new Point(S(302), S(124));
-            _swCritPoise.CheckedChanged += delegate
-            {
-                if (_suppressEvents) return;
-                _wantCritPoise = _swCritPoise.Checked;
-                _mem.SetCriticalPoise(_wantCritPoise);
-                SetFooter(_wantCritPoise ? "已开启必定破韧" : "已关闭必定破韧");
-            };
+            BindNativeSwitch(_swCritPoise, "必定破韧", _mem.SetCriticalPoise, st => st.CriticalPoise);
 
             _swLockDurability = new GothicSwitch("锁衣物耐久", Theme.VioletMain, S(116), S(22));
             _swLockDurability.Location = new Point(S(424), S(124));
-            _swLockDurability.CheckedChanged += delegate
-            {
-                if (_suppressEvents) return;
-                _wantLockDurability = _swLockDurability.Checked;
-                _mem.SetDurabilityDontSub(_wantLockDurability);
-                SetFooter(_wantLockDurability ? "已锁定衣物耐久" : "已解除衣物耐久锁定");
-            };
+            BindNativeSwitch(_swLockDurability, "锁定衣物耐久", _mem.SetDurabilityDontSub, st => st.DurabilityDontSub);
 
             cardMisc.Controls.AddRange(new Control[]
             {
@@ -2371,7 +2482,7 @@ namespace SiNiSistar2Trainer
             // =================================================================
             //  FOOTER ACTION BAR
             // =================================================================
-            GothicButton bResetAll = new GothicButton("一键还原全部修改", Theme.CrimsonDark, Theme.CrimsonMain, Theme.CrimsonMain, Theme.TextPrimary, S(138), S(28));
+            GothicButton bResetAll = new GothicButton("还原常规页修改", Theme.CrimsonDark, Theme.CrimsonMain, Theme.CrimsonMain, Theme.TextPrimary, S(138), S(28));
             bResetAll.Location = new Point(S(pad), S(y));
             bResetAll.Click += delegate { ResetAll(); };
             Controls.Add(bResetAll);
@@ -2464,6 +2575,41 @@ namespace SiNiSistar2Trainer
             _lblFooter.Text = DateTime.Now.ToString("HH:mm:ss") + "  " + msg;
         }
 
+        private void OnGameDirectoryChanged(string previous, string next)
+        {
+            if (string.IsNullOrEmpty(previous) && !string.IsNullOrEmpty(_mem.ExePath)) previous = Path.GetDirectoryName(_mem.ExePath);
+            if (string.IsNullOrEmpty(previous) || string.Equals(previous, next, StringComparison.OrdinalIgnoreCase)) return;
+            // A pending edit belongs to the copy it was requested for.
+            _atkPending = _wasInGame = false;
+            _currentAtkMult = 1;
+            _customMaxHp = _customMaxMp = null;
+            _stAtkMult.Value = 1;
+            _suppressEvents = true;
+            try
+            {
+                foreach (var setting in _nativeSwitches)
+                {
+                    setting.Pending = setting.Requested = false;
+                    setting.Control.Checked = false;
+                }
+            }
+            finally { _suppressEvents = false; }
+            verifiedOrbFlags = 0;
+        }
+
+        private void ApplyCurrent(bool hp, bool fill)
+        {
+            var input = hp ? _stHpCur : _stMpCur;
+            int actual;
+            if (!_mem.SetCurrent(hp, fill ? int.MaxValue : (int)input.Value, out actual))
+            {
+                SetFooter("等待角色就绪，当前数值尚未确认");
+                return;
+            }
+            input.Value = actual;
+            SetFooter("已读回当前 " + (hp ? "HP" : "MP") + " = " + actual);
+        }
+
         private void ApplyCustomMaxHp()
         {
             int v = (int)_stHpMax.Value;
@@ -2483,28 +2629,55 @@ namespace SiNiSistar2Trainer
         private void ApplyMultiplier(double mult)
         {
             _currentAtkMult = mult;
-            if (_mem.ApplyAttackMultiplier(mult))
+            _atkPending = !_mem.ApplyAttackMultiplier(mult);
+            if (!_atkPending)
                 SetFooter(string.Format("已将全部武器/魔法攻击力调整为 {0:0.0}x", mult));
             else
-                SetFooter("已记录攻击倍率 " + mult.ToString("0.0") + "x，进入游戏后自动生效");
+            {
+                _lblAtkInfo.Text = "目标倍率 " + mult.ToString("0.0") + "x · 等待游戏读回";
+                SetFooter(_lblAtkInfo.Text);
+            }
+        }
+
+        private void BindNativeSwitch(GothicSwitch control, string name, Func<bool,bool> write, Func<GameState,bool> read)
+        {
+            var setting = new NativeSwitch { Control = control, Name = name, Write = write, Read = read };
+            _nativeSwitches.Add(setting);
+            control.CheckedChanged += delegate
+            {
+                if (_suppressEvents) return;
+                if (control == _swOverwriteDmg) _wantOverwriteDmgVal = (int)_stOverwriteDmg.Value;
+                ApplySwitch(setting, true);
+            };
+        }
+
+        private bool ApplySwitch(NativeSwitch setting, bool notify)
+        {
+            bool wasPending = setting.Pending;
+            bool enabled = setting.Control.Checked;
+            setting.Pending = !setting.Write(enabled);
+            setting.Requested = setting.Pending || enabled;
+            if (notify || (wasPending && !setting.Pending))
+            {
+                string action = enabled ? "开启" : "关闭";
+                SetFooter(setting.Name + (setting.Pending ? " · 待" + action + "，等待读回游戏状态" : " · 已读回" + action));
+            }
+            return !setting.Pending;
         }
 
         private void ApplyOverwriteDamage()
         {
             _wantOverwriteDmgVal = (int)_stOverwriteDmg.Value;
             if (!_swOverwriteDmg.Checked) _swOverwriteDmg.Checked = true;
-            else
-            {
-                _mem.SetOverwriteDamage(true, _wantOverwriteDmgVal);
-                SetFooter("固定伤害已更新为 " + _wantOverwriteDmgVal);
-            }
+            else ApplySwitch(_nativeSwitches.Find(x => x.Control == _swOverwriteDmg), true);
         }
 
         private void DoPurifyDefilement(bool purifyAll)
         {
             GameState st = _mem.ReadState();
             if (!st.InGame) { SetFooter("请先进入游戏存档后再操作污秽值"); return; }
-            if (st.DefilementLevel <= 0) { SetFooter("当前污秽值已是 0 (纯净状态)"); return; }
+            if (st.DefilementLevel < 0) { SetFooter("当前污秽值尚未读回"); return; }
+            if (st.DefilementLevel == 0) { SetFooter("当前污秽值已是 0 (纯净状态)"); return; }
             if (_mem.DecreaseDefilement(purifyAll))
                 SetFooter(purifyAll ? "已触发原生净化，污秽将在下一帧归零！" : "已触发原生减污秽，下一帧 -1！");
             else
@@ -2514,18 +2687,18 @@ namespace SiNiSistar2Trainer
         private void ResetAll()
         {
             _suppressEvents = true;
-            _wantLockHp = _wantLockMp = _wantLockDefilement = _wantOneHitKill = _wantOverwriteDmg = false;
-            _wantDisableHold = _wantSuperTough = _wantCritPoise = _wantLockDurability = false;
-            _currentAtkMult = 1.0;
-            _customMaxHp = null;
-            _customMaxMp = null;
-            _swLockHp.Checked = _swLockMp.Checked = _swLockDef.Checked = false;
-            _swOneHitKill.Checked = _swOverwriteDmg.Checked = false;
-            _swDisableHold.Checked = _swSuperTough.Checked = _swCritPoise.Checked = _swLockDurability.Checked = false;
-            _stAtkMult.Value = 1.0m;
+            foreach (var setting in _nativeSwitches) setting.Control.Checked = false;
+            _currentAtkMult = 1;
+            _atkPending = false;
+            _customMaxHp = _customMaxMp = null;
+            _stAtkMult.Value = 1;
             _suppressEvents = false;
-            _mem.ResetAllNativeFlags();
-            SetFooter("已还原所有开关、攻击力倍率及血/蓝上限！");
+            bool flags = true;
+            foreach (var setting in _nativeSwitches) flags &= ApplySwitch(setting, false);
+            bool tables = _mem.RestoreChangedTables();
+            _atkPending = _mem.HasChangedPowerTables;
+            SetFooter(!tables ? "常规页数值表尚未还原，请在当前存档就绪后重试" :
+                flags ? "常规页开关已读回关闭，已还原本窗口修改的数值表" : "常规页关闭请求已记录，部分开关尚未读回");
         }
 
         private void ShowDiagnosticsDialog()
@@ -2642,10 +2815,14 @@ namespace SiNiSistar2Trainer
         private void OnPollTick(object sender, EventArgs e)
         {
             GameState st = _mem.ReadState();
+            verifiedOrbFlags = !st.InGame ? 0 : (st.HpDontSub ? 1 : 0) | (st.MpDontSub ? 2 : 0) |
+                (st.DefilementLocked ? 4 : 0) | (st.CriticalDamage ? 16 : 0);
             if (!st.Connected)
             {
                 _wasInGame = false;
-                if (st.AccessDenied)
+                if (_mem.TargetIssue.Length > 0)
+                    UpdateBannerStatus("○ 等待连接", Theme.GoldAntique, _mem.TargetIssue);
+                else if (st.AccessDenied)
                     UpdateBannerStatus("▲ 需管理员权限", Theme.CrimsonSoft, "检测到游戏进程但权限不足 · 请右键以管理员身份运行");
                 else
                     UpdateBannerStatus("○ 等待游戏启动", Theme.GoldAntique, "通用 IL2CPP 自动适配 · 支持 Steam 正版与各版本");
@@ -2677,22 +2854,39 @@ namespace SiNiSistar2Trainer
             UpdateBannerStatus("● 运行中 " + st.GameVersion, Color.FromArgb(146, 214, 178),
                 string.Format("PID {0} · {1}", st.Pid, st.ResolveSummary));
 
-            // Keep sticky switches alive across scene reloads
-            if (_wantLockHp && !st.HpDontSub) _mem.SetHpDontSub(true);
-            if (_wantLockMp && !st.MpDontSub) _mem.SetMpDontSub(true);
-            if (_wantLockDurability && !st.DurabilityDontSub) _mem.SetDurabilityDontSub(true);
-            if (_wantLockDefilement && !st.DefilementLocked) _mem.SetLockDefilement(true);
-            if (_wantOneHitKill && !st.CriticalDamage) _mem.SetCriticalDamage(true);
-            if (_wantCritPoise && !st.CriticalPoise) _mem.SetCriticalPoise(true);
-            if (_wantOverwriteDmg && (!st.IsOverwriteDamage || st.OverwriteDamageValue != _wantOverwriteDmgVal))
-                _mem.SetOverwriteDamage(true, _wantOverwriteDmgVal);
-            if (_wantDisableHold && !st.IsDisableHold) _mem.SetDisableHold(true);
-            if (_wantSuperTough && !st.IsPlayerSuperTough) _mem.SetSuperTough(true);
+            foreach (var setting in _nativeSwitches)
+            {
+                bool active = setting.Read(st);
+                if (!setting.Requested)
+                {
+                    _suppressEvents = true;
+                    try
+                    {
+                        setting.Control.Checked = active;
+                        if (setting.Control == _swOverwriteDmg && active && !_stOverwriteDmg.IsEditing &&
+                            _wantOverwriteDmgVal != st.OverwriteDamageValue)
+                            _stOverwriteDmg.Value = _wantOverwriteDmgVal = st.OverwriteDamageValue;
+                    }
+                    finally { _suppressEvents = false; }
+                }
+                else if (setting.Pending || (setting.Control.Checked && (!active ||
+                    (setting.Control == _swOverwriteDmg && st.OverwriteDamageValue != _wantOverwriteDmgVal))))
+                    ApplySwitch(setting, false);
+            }
 
+            if (_atkPending || (_currentAtkMult != 1 && (_mem.AppliedAttackMultiplier != _currentAtkMult || !_wasInGame)))
+            {
+                _atkPending = !_mem.ApplyAttackMultiplier(_currentAtkMult);
+                if (!_atkPending)
+                {
+                    SetFooter("攻击倍率已读回 " + _currentAtkMult.ToString("0.0") + "x");
+                    st = _mem.ReadState();
+                    if (!st.InGame) { _wasInGame = false; return; }
+                }
+            }
             if (!_wasInGame)
             {
                 _wasInGame = true;
-                if (Math.Abs(_currentAtkMult - 1.0) > 0.01) _mem.ApplyAttackMultiplier(_currentAtkMult);
                 if (_customMaxHp.HasValue) _mem.SetHpMax(_customMaxHp.Value, false);
                 if (_customMaxMp.HasValue) _mem.SetMpMax(_customMaxMp.Value, false);
 
@@ -2726,12 +2920,14 @@ namespace SiNiSistar2Trainer
 
             string defDesc = st.DefilementLevel <= 0 ? "纯净" : (st.DefilementLevel >= 8 ? "严重" : "已累积");
             _lblDefVal.Text = string.Format("当前污秽度:  {0} / 10  ({1})", st.DefilementLevel, defDesc);
+            if (st.DefilementLevel < 0) _lblDefVal.Text = "当前污秽度:  -- / 10  (尚未读回)";
             _barDef.Value = Math.Max(0, Math.Min(10, st.DefilementLevel));
             _barDef.Invalidate();
 
             _lblRelicsVal.Text = string.Format("Relics:  {0:N0}", st.Relics);
 
-            if (st.AttackEntryCount > 0)
+            if (_atkPending) _lblAtkInfo.Text = "目标倍率 " + _currentAtkMult.ToString("0.0") + "x · 等待游戏读回";
+            else if (st.AttackEntryCount > 0)
             {
                 _lblAtkInfo.Text = string.Format("当前倍率: {0:0.0}x  ·  已挂载 {1} 项攻击表  ·  基础伤害示例: {2} → {3}",
                     _currentAtkMult, st.AttackEntryCount, st.SampleBaseDamage, st.SampleCurrentDamage);

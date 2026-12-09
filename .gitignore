@@ -7,3 +7,14 @@ release/
 .vs/
 bin/
 obj/
+
+# Local development records and machine-specific material
+/AGENTS.md
+/工程日志.md
+/本地记录/
+/docs/decisions/
+.env
+.env.local
+.env.*.local
+*.pfx
+*.p12

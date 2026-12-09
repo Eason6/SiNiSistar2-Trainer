@@ -1,0 +1,4 @@
+# These files are hashed byte-for-byte in the game installation receipt.
+/LICENSE text eol=crlf
+/notices/AllAbnormalMod-LICENSE.txt text eol=lf
+/notices/components.txt text eol=lf
