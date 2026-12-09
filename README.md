@@ -1,8 +1,8 @@
 # SiNiSistar 2 · Sanctum Trainer
 
-《SiNiSistar 2》的 Windows 64 位修改器，提供角色数值调整、70 项异常状态、游戏内悬浮菜单、怪物对战、移动与魔箭预瞄。当前开发版本为 **2.7.1**，实机验证使用 Steam 游戏 v1.3.1-2b770f7。
+《SiNiSistar 2》的 Windows 64 位修改器，提供角色数值调整、70 项异常状态、游戏内悬浮菜单、怪物对战、移动与魔箭预瞄。当前发布版本为 **2.7.1**，实机验证使用 Steam 游戏 v1.3.1-2b770f7。
 
-**[下载已发布的 2.6.2 修改器（Windows x64）](https://github.com/Eason6/SiNiSistar2-Trainer/releases/download/v2.6.2/SiNiSistar2_Trainer.exe)** · [版本说明与 SHA-256 校验文件](https://github.com/Eason6/SiNiSistar2-Trainer/releases/tag/v2.6.2)
+**[下载 2.7.1 修改器（Windows x64）](https://github.com/Eason6/SiNiSistar2-Trainer/releases/download/v2.7.1/SiNiSistar2_Trainer.exe)** · [SHA-256 校验文件](https://github.com/Eason6/SiNiSistar2-Trainer/releases/download/v2.7.1/SHA256SUMS.txt) · [版本说明](https://github.com/Eason6/SiNiSistar2-Trainer/releases/tag/v2.7.1)
 
 ## 快速开始
 
