@@ -28,7 +28,9 @@ namespace Sanctum.Game
         Entry[] rows;
         string key = "", note = "", query = "";
         int filter, page, dangerLevel, arenaType, arenaA, arenaB=1;
-        bool arenaNative=true;
+        bool arenaNative=true, pickSpecies;
+        int quantity = 1, speciesPage;
+        string speciesQuery = "";
         string dangerSession = "";
         Entry selectedRisk;
         internal GameOverlay(StatusMod mod)
@@ -397,24 +399,49 @@ namespace Sanctum.Game
             try{
                 if(!arena.Refresh()){Text(new Rect(16,155,400,40),"请先进入可操作的场景",15,Muted);return;}
                 var types=arena.Templates;var units=arena.Units;
-                arenaType=PickArenaRow(arenaType,types.Count,146,"模板",i=>types[i].Name+" · "+types[i].Origin);
-                if(Button(new Rect(16,181,160,32),"在场景点选召唤",true,types.Count>0 && types[arenaType].Issue.Length==0)){
-                    arena.Arm(types[arenaType].Id);Collapse();return;
+                if (pickSpecies) { DrawSpeciesMenu(arena); return; }
+                arenaType = Math.Max(0, Math.Min(arenaType, types.Count - 1));
+                if (Button(new Rect(16,146,402,30), types.Count == 0 ? "选择物种" : "选择物种   " + types[arenaType].Name, false, types.Count > 0)) pickSpecies = true;
+                if (Button(new Rect(16,181,142,32),"在场景点选放置",true,types.Count>0 && types[arenaType].Issue.Length==0 && ArenaRules.Fits(units.Count,quantity))) {
+                    arena.Arm(types[arenaType].Id, quantity); Collapse(); return;
                 }
-                Text(new Rect(184,181,230,32),types.Count>0?types[arenaType].Issue:"没有可用模板",13,Gold);
+                if (Button(new Rect(166,181,35,32),"−",false,quantity>1)) quantity--;
+                Text(new Rect(203,181,65,32), quantity+" 只",14,Light,TextAnchor.MiddleCenter);
+                if (Button(new Rect(269,181,35,32),"+",false,quantity<ArenaRules.Capacity)) quantity++;
+                Text(new Rect(311,181,106,32),"空位 "+(ArenaRules.Capacity-units.Count),14,Muted);
                 arenaA=PickArenaRow(arenaA,units.Count,224,"行动方",i=>"#"+units[i].Id+"  "+units[i].Name+"    HP "+units[i].Life);
-                arenaB=PickArenaRow(arenaB,units.Count,259,"对手",i=>"#"+units[i].Id+"  "+units[i].Name+"    HP "+units[i].Life);
+                arenaB=PickArenaRow(arenaB,units.Count+1,259,"对手",i=>i==units.Count?"主角":"#"+units[i].Id+"  "+units[i].Name+"    HP "+units[i].Life);
                 if(Button(new Rect(16,299,190,31),"原生招式",arenaNative))arenaNative=true;
                 if(Button(new Rect(214,299,204,31),"自定义对战",!arenaNative))arenaNative=false;
-                var a=units.Count==0?null:units[arenaA];var b=units.Count==0?null:units[arenaB];
-                bool ok=a!=null&&b!=a&&a.Life>0&&b.Life>0&&(!arenaNative||a.HasNative);
+                var a=units.Count==0?null:units[arenaA];bool player=arenaB==units.Count;var b=player?null:units[arenaB];
+                bool ok=a!=null&&b!=a&&a.Life>0&&(player||b.Life>0)&&(!arenaNative||a.HasNative);
                 if(Button(new Rect(16,340,77,32),"待命",false,a!=null))arena.Order(a.Id,0,"WAIT",arenaNative);
-                if(Button(new Rect(100,340,95,32),"攻击对手",false,ok))arena.Order(a.Id,b.Id,"ATTACK",arenaNative);
-                if(Button(new Rect(202,340,105,32),"双方互攻",true,ok&&(!arenaNative||b.HasNative)))arena.Order(a.Id,b.Id,"DUEL",arenaNative);
+                if(Button(new Rect(100,340,95,32),"攻击对手",false,ok))arena.Order(a.Id,player?ArenaRules.PlayerId:b.Id,"ATTACK",arenaNative);
+                if(Button(new Rect(202,340,105,32),"双方互攻",true,ok&&!player&&(!arenaNative||b.HasNative)))arena.Order(a.Id,b.Id,"DUEL",arenaNative);
                 if(Button(new Rect(314,340,104,32),"移除个体",false,a!=null))arena.Order(a.Id,0,"REMOVE",arenaNative);
                 Text(new Rect(16,375,403,29),a==null?"":a.NativeMove+"   "+a.Last,13,Muted);
                 note=arena.Message;
             }catch(Exception ex){note=ex.GetBaseException().Message;}
+        }
+        void DrawSpeciesMenu(Arena arena)
+        {
+            Text(new Rect(16,145,46,29),"搜索",14,Muted);
+            string next = GUI.TextField(new Rect(64,145,250,29), speciesQuery, 48);
+            if (next != speciesQuery) { speciesQuery = next; speciesPage = 0; }
+            if (Button(new Rect(322,145,96,29),"返回")) { pickSpecies = false; return; }
+            var types = arena.Templates;
+            var visible = types.Where(t => t.Name.IndexOf(speciesQuery.Trim(),StringComparison.OrdinalIgnoreCase)>=0).ToList();
+            int last = Math.Max(0,(visible.Count-1)/6);
+            speciesPage = Math.Min(speciesPage,last);
+            for (int i=0; i<6 && speciesPage*6+i<visible.Count; i++)
+            {
+                var t = visible[speciesPage*6+i];
+                if (Button(new Rect(16,180+i*30,402,28),t.Name,arenaType==types.IndexOf(t)))
+                { arenaType=types.IndexOf(t); pickSpecies=false; note=t.Issue; return; }
+            }
+            if (Button(new Rect(16,366,86,30),"上一页",false,speciesPage>0)) speciesPage--;
+            Text(new Rect(104,366,221,30),visible.Count+" 项  ·  "+(speciesPage+1)+"/"+(last+1),14,Muted,TextAnchor.MiddleCenter);
+            if (Button(new Rect(332,366,86,30),"下一页",false,speciesPage<last)) speciesPage++;
         }
         void DrawTravel()
         {

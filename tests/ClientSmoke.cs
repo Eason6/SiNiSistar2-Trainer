@@ -10,6 +10,7 @@ using System.Windows.Forms;
 internal class ClientSmoke
 {
     const BindingFlags Private=BindingFlags.NonPublic|BindingFlags.Instance;
+    static void Click(Control c) { Check(c.Enabled, "Click on disabled control"); c.GetType().GetMethod("OnClick", Private).Invoke(c, new object[]{EventArgs.Empty}); }
     static void Check(bool ok,string why){if(!ok)throw new Exception(why);}
     static void Pump(Func<bool> until,int ms)
     {
@@ -56,6 +57,7 @@ internal class ClientSmoke
         var app=Assembly.LoadFrom(args[0]);
         if(args.Length==3 && args[2]=="--arena-live")
         {
+            app.GetType("Sanctum.Status.FeedbackSound",true).GetField("Play",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,(Action<bool>)(_=>{}));
             var typeArena=app.GetType("SiNiSistar2Trainer.ArenaPage",true);
             using(var win=new BackgroundWindow())
             using(var view=(UserControl)Activator.CreateInstance(typeArena,Private,null,new object[]{(Func<string>)(()=>args[1])},null))
@@ -65,9 +67,14 @@ internal class ClientSmoke
                 var arm=(Button)typeArena.GetField("place",Private).GetValue(view);
                 var cancel=(Button)typeArena.GetField("cancel",Private).GetValue(view);
                 Pump(()=>types.Items.Count>0 && arm.Enabled,10000);
-                for(int i=0;i<types.Items.Count;i++)if(types.Items[i].ToString().Contains("EnemyEnenuth")){types.SelectedIndex=i;break;}
-                arm.PerformClick();Pump(()=>cancel.Enabled,5000);
-                Console.WriteLine("PASS production arena tab armed a selected live template: "+types.SelectedItem);
+                var filter=(TextBox)typeArena.GetField("speciesFilter",Private).GetValue(view);
+                var count=(NumericUpDown)typeArena.GetField("quantity",Private).GetValue(view);
+                int entries=types.Items.Count; Check(entries>=108,"live catalog is incomplete");
+                filter.Text="ZombieTomb";Check(types.Items.Count==1 && types.SelectedItem.ToString().Contains("ZombieTomb"),"live search mismatch");
+                count.Value=3;arm.PerformClick();Pump(()=>cancel.Enabled,8000);
+                var msg=(Label)typeArena.GetField("message",Private).GetValue(view);
+                cancel.PerformClick();Pump(()=>!cancel.Enabled && msg.Text.Contains("取消"),5000);
+                Console.WriteLine("PASS live arena tab: "+entries+" entries; ZombieTomb search; quantity 3; arm and cancel");
                 var timer=(System.Windows.Forms.Timer)typeArena.GetField("poll",Private).GetValue(view);
                 timer.Stop();Pump(()=>!(bool)typeArena.GetField("inFlight",Private).GetValue(view),3000);win.Close();
             }
@@ -145,6 +152,18 @@ internal class ClientSmoke
             mode.SelectedIndex=0;attack.PerformClick();Pump(()=>message.Text=="11/12/ATTACK/N",4000);
             Check(cues.SequenceEqual(new[]{true,true,true,true}),"Expected one cue per arena button");
             cues.Clear();
+            var arenaFilter=(TextBox)arenaType.GetField("speciesFilter",Private).GetValue(arena);
+            arenaFilter.Text="absent";Check(template.Items.Count==0 && !place.Enabled,"filter should clear unmatched species");
+            arenaFilter.Text="enemy";Check(template.Items.Count==1 && place.Enabled,"partial-name species search");
+            var count=(NumericUpDown)arenaType.GetField("quantity",Private).GetValue(arena);
+            count.Value=15;Check(!place.Enabled,"batch exceeds available places");
+            count.Value=3;place.PerformClick();Pump(()=>cancel.Enabled && message.Text=="batch 3",4000);
+            cancel.PerformClick();Pump(()=>!cancel.Enabled && message.Text=="canceled",4000);
+            var opponent=(ComboBox)arenaType.GetField("second",Private).GetValue(arena);
+            opponent.SelectedIndex=opponent.Items.Count-1;Check(attack.Enabled && !duel.Enabled && opponent.Text=="主角","player is a one-way target");
+            attack.PerformClick();Pump(()=>message.Text=="11/-1/ATTACK/N",4000);
+            cues.Clear();
+            Console.WriteLine("PASS arena search, batch capacity and player target");
             Console.WriteLine("PASS arena tab: placement/cancel, selected fighters, native attack and custom duel commands");
             ((System.Windows.Forms.Timer)arenaType.GetField("poll",Private).GetValue(arena)).Stop();
             Pump(()=>!(bool)arenaType.GetField("inFlight",Private).GetValue(arena),3000);
@@ -152,24 +171,26 @@ internal class ClientSmoke
             var travelType=app.GetType("SiNiSistar2Trainer.TravelPage",true);
             var travel=(UserControl)Activator.CreateInstance(travelType,Private,null,new object[]{(Func<string>)(()=>args[1])},null);
             window.Controls.Add(travel);
-            var speed=(NumericUpDown)travelType.GetField("speed",Private).GetValue(travel);
-            var height=(NumericUpDown)travelType.GetField("height",Private).GetValue(travel);
-            var enabled=(CheckBox)travelType.GetField("map",Private).GetValue(travel);
-            var apply=(Button)travelType.GetField("apply",Private).GetValue(travel);
-            var restore=(Button)travelType.GetField("restore",Private).GetValue(travel);
+            var speed=(Control)travelType.GetField("speed",Private).GetValue(travel);
+            var height=(Control)travelType.GetField("height",Private).GetValue(travel);
+            var enabled=(Control)travelType.GetField("map",Private).GetValue(travel);
+            var apply=(Control)travelType.GetField("apply",Private).GetValue(travel);
+            var restore=(Control)travelType.GetField("restore",Private).GetValue(travel);
             var note=(Label)travelType.GetField("note",Private).GetValue(travel);
+            var rate = speed.GetType().GetProperty("Value");
+            var toggleValue = enabled.GetType().GetProperty("Checked");
             try { Pump(()=>apply.Enabled,5000); }
             catch (TimeoutException ex) { throw new Exception("移动页连接超时：" + ((Label)travelType.GetField("state",Private).GetValue(travel)).Text + " / " + note.Text, ex); }
-            var actionSwitches=new[]{"flight","repeat","aim","attack","lead"}.Select(n=>(CheckBox)travelType.GetField(n,Private).GetValue(travel)).ToArray();
-            speed.Value=2; height.Value=3; enabled.Checked=true;
-            actionSwitches[0].Checked=actionSwitches[4].Checked=true;
-            apply.PerformClick();
+            var actionSwitches=new[]{"flight","repeat","aim","attack","lead"}.Select(n=>(Control)travelType.GetField(n,Private).GetValue(travel)).ToArray();
+            rate.SetValue(speed,2m,null); rate.SetValue(height,3m,null); toggleValue.SetValue(enabled,true,null);
+            toggleValue.SetValue(actionSwitches[0],true,null); toggleValue.SetValue(actionSwitches[4],true,null);
+            Click(apply);
             Pump(()=>apply.Enabled && note.Text=="已应用移动设置",4000);
-            Check(speed.Value==2 && height.Value==3 && enabled.Checked && actionSwitches.Select(b=>b.Checked).SequenceEqual(new[]{true,false,false,false,true}),"apply flight and lead without static aim");
-            actionSwitches[0].Checked=actionSwitches[4].Checked=false;
-            actionSwitches[1].Checked=actionSwitches[3].Checked=true;
-            restore.PerformClick(); Pump(()=>apply.Enabled,4000);
-            Check(speed.Value==1 && height.Value==1 && enabled.Checked && actionSwitches.Select(b=>b.Checked).SequenceEqual(new[]{true,false,false,false,true}),"reset only rates and keep live flags, including lead");
+            Check((decimal)rate.GetValue(speed,null)==2m && (decimal)rate.GetValue(height,null)==3m && (bool)toggleValue.GetValue(enabled,null) && actionSwitches.Select(b=>(bool)toggleValue.GetValue(b,null)).SequenceEqual(new[]{true,false,false,false,true}),"apply flight and lead without static aim");
+            toggleValue.SetValue(actionSwitches[0],false,null); toggleValue.SetValue(actionSwitches[4],false,null);
+            toggleValue.SetValue(actionSwitches[1],true,null); toggleValue.SetValue(actionSwitches[3],true,null);
+            Click(restore); Pump(()=>apply.Enabled,4000);
+            Check((decimal)rate.GetValue(speed,null)==1m && (decimal)rate.GetValue(height,null)==1m && (bool)toggleValue.GetValue(enabled,null) && actionSwitches.Select(b=>(bool)toggleValue.GetValue(b,null)).SequenceEqual(new[]{true,false,false,false,true}),"reset only rates and keep live flags, including lead");
             Check(cues.SequenceEqual(new[]{true,true}),"Travel refresh and programmatic checkbox changes must be silent");
             cues.Clear();
             // Another controller can change flight both before a poll and after it.
@@ -180,21 +201,22 @@ internal class ClientSmoke
                 Pump(()=>reply.IsCompleted,4000);
                 return reply.GetAwaiter().GetResult().Split('\t');
             };
-            speed.Value=2;
+            rate.SetValue(speed,2m,null);
             Check(wire("TRAVEL\tSET3\t"+key+"\t1\t1\t1\t0")[2]=="OK","external change");
-            Pump(()=>!actionSwitches[0].Checked && !actionSwitches[4].Checked,4000);
-            Check(speed.Value==2,"poll preserves local rate draft");
+            Pump(()=>!(bool)toggleValue.GetValue(actionSwitches[0],null) && !(bool)toggleValue.GetValue(actionSwitches[4],null),4000);
+            Check((decimal)rate.GetValue(speed,null)==2m,"poll preserves local rate draft");
             ((System.Windows.Forms.Timer)travelType.GetField("timer",Private).GetValue(travel)).Stop();
             Check(wire("TRAVEL\tSET2\t"+key+"\t1\t3\t1\t1")[2]=="OK","interleaved legacy client change");
             Check(wire("TRAVEL\tPATCH3\t"+key+"\t1\t1\t0\t16\t128")[2]=="OK","other controller enables lead");
-            apply.PerformClick(); Pump(()=>apply.Enabled,4000);
+            Click(apply); Pump(()=>apply.Enabled,4000);
             var merged=wire("TRAVEL\tGETPATCH3");
             Check(merged[5]=="2" && merged[6]=="3" && merged[9]=="17","applying speed preserves height, flight and lead");
             cues.Clear();
             var click=enabled.GetType().GetMethod("OnClick",Private);
             click.Invoke(enabled,new object[]{EventArgs.Empty});
             click.Invoke(enabled,new object[]{EventArgs.Empty});
-            speed.UpButton();speed.DownButton();
+            Click((Control)speed.GetType().GetField("_btnPlus",Private).GetValue(speed));
+            Click((Control)speed.GetType().GetField("_btnMinus",Private).GetValue(speed));
             Check(cues.SequenceEqual(new[]{false,true,true,true}),"Checkbox direction and stepper cues");
             cues.Clear();
             var switchType=app.GetType("SiNiSistar2Trainer.GothicSwitch",true);

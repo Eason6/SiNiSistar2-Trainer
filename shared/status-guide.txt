@@ -1,0 +1,1200 @@
+825648481	同化	同化	Assimilation
+同化标记。单独开关时，重点看角色能否活动、是否进入剧情。
+观察方法　场景配置中，村庄 Boss 的败北分支 Dungeon_Village_Boss_Go2 会写入该标记。想看那段演出需进入对应败北流程。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　同化
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 移动输入对照（1.81 秒）　相同左移输入 0.7 秒，开关前后水平位移 -0.7 → -0.69 个游戏单位。动作 Walk_Injured。
+原场景与画廊的配置线索
+关卡事件写入　村庄 Dungeon_Village_Boss_Go2 · Add / Default/Condition。
+
+1681275188	同化	同化的种子	Assimilation_Seed
+同样显示「同化」的魔种变体，带有魔种末期的状态插图。
+观察方法　树 Boss 的 RedFlash 事件会写入此变体。普通道路也能勾选它看魔种末期的小窗。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　同化
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　EvilWoodSeed4，实例已生成。
+关联小窗 EvilWoodSeed4。
+动作、受击与延时复测
+Lv1 · 移动输入对照（1.8 秒）　相同左移输入 0.7 秒，开关前后水平位移 -0.7 → -0.7 个游戏单位。动作 Walk_Injured。
+原场景与画廊的配置线索
+关卡事件写入　幻梦树 Road_TreeBoss · Add / RedFlash。幻梦树 Road_TreeBoss_Go · Add / Main/Condition。
+
+1684355129	败北者的肖像	巨幅画	BigPicture
+记录「败北者的肖像」相关状态。
+观察方法　教堂画廊 Dungeon_Cathedral_ArtGallery5 的大画像敌人在 GameOver 标签中写入此项。触发原演出要看大画像的败北事件。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　败北者的肖像
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 移动输入对照（1.82 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。
+原场景与画廊的配置线索
+关卡事件写入　教堂 Dungeon_Cathedral_ArtGallery5 · Add / GameOver。
+
+912668723	丧失加护	丧失加护	Blessing_Lost
+移除预防怀孕的加护。与「不孕的加护」二选一。
+观察方法　观察状态栏另一项加护是否消失。怀孕还要检验后续来源和游戏判定。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　丧失加护
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+原场景与画廊的配置线索
+关卡事件写入　教堂 Dungeon_Cathedral_Under3_1 · Add / Condition。梦境 Dream_Slug_Villager_Go1 · Add / Condition。
+
+926496313	黑暗	失明	Blinded
+游戏称为「黑暗」的基础目盲状态。
+观察方法　与「目盲」和几个同名的倒地变体分开看。画面遮暗可对照 SandBlinded。
+等级与条件　这个 ID 与目盲（SandBlinded）不同　本版数据没有沙盲的暗角组件。普通地图应单独对照开关前后的画面，不能把沙盲的遮暗效果套用到此项。
+持续时间　定时字段为 0，不能据此推断立即消退。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　黑暗
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 移动输入对照（1.81 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。
+Lv1 · 延长观察（3 秒）　窗末 Lv1，未增加可辨识的角色动作。
+原场景与画廊的配置线索
+本轮扫描的区域、攻击、事件标签和画廊预设中未找到可明确归属的来源。代码内条件仍可能存在。
+
+1630627383	黑暗	束缚	BolaBind
+套索拘束变体。游戏也把它显示为「黑暗」，这里能读到拘束处理和专用动作。
+观察方法　角色着地时开启，观察身体姿势和能否自由行动。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　黑暗
+进入拘束。
+角色动作　套索拘束（Down_Hold_Bola）。同时出现的小窗　WipeDefilement1。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 延长观察（3 秒）　动作 套索拘束（Down_Hold_Bola）。
+关卡内的实际对照
+Road_TownUnder2_Go　判定缺少有效攻击来源。
+原场景与画廊的配置线索
+攻击判定挂载　蜘蛛 Boss 区 Road_SpiderBoss_Continue · Root/DamageSender（概率字段 100%）。道路 Road_Swamp_Sample · Root/Sender（概率字段 100%）。道路 Road_Swamp_Sample_Go · Root/Sender（概率字段 100%）。
+
+1647458103	人皮之书	书本	Book
+人皮之书的剧情状态标记。
+观察方法　开关时观察角色、HUD、状态小窗和事件信号。此次没有找到可指认的自然来源，不能据此给出一本书或一段 CG 的触发地点。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　人皮之书
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 移动输入对照（1.8 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。
+原场景与画廊的配置线索
+本轮扫描的区域、攻击、事件标签和画廊预设中未找到可明确归属的来源。代码内条件仍可能存在。
+
+926037814	胀乳	胀乳	Breast
+改变胸部状态与立绘配置，增加可用魔力。
+观察方法　看 HUD、状态插图和 MP 上限。普通站立动作可能仍和原来相同。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　胀乳
+体态　胀乳体态。
+状态小窗　WipeBreast，动画时钟已推进。HUD 立绘图层已变。小窗片段 In。
+MP 容量修正 +4。受击 MP 参数 +2。关联小窗 WipeBreast。
+动作、受击与延时复测
+Lv1 · 延长观察（2.01 秒）　MP 上限 130 → 134。受击 MP 参数 0 → 2。
+关卡内的实际对照
+修道院 Monastery · 　设置 Lv1，单项条件 通过 → 未通过，整个条件组 通过 → 未通过。
+原场景与画廊的配置线索
+关卡事件写入　道路 Road_4_0 · Add / Breast。道路 Road_4_0_GO02 · Add / Reset。修道院 Monastery · Add / Have medical leach/Condition。
+关卡读取等级　修道院 Monastery · Main/PlayAnimation（Lv = 0）。修道院 Monastery · Main/PlayAnimation_Breast（Lv > 0）。村庄 Dungeon_Village_Boss_Go2 · Switch Animatiion/Play Breast Pregnant（Lv > 0，本组共 2 项）。村庄 Dungeon_Village_Boss_Go2 · Switch Animatiion/Play Breast（Lv > 0）。
+
+1701143864	进一步胀乳	超胀乳	BreastSuper
+进一步胀乳会换一套角色动作并限制移动。
+观察方法　站立时看主角动作和插图，再尝试移动、跑、蹲和跳。
+等级与条件　原生控制器、HUD 配置和操作限制同时改变。部分关卡会在进场或经过区域时再次检查或移除此状态。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　进一步胀乳
+行走倍率 1 → 0.3。操作标记　跑步、蹲下、跳跃。体态　胀乳体态。
+角色动作　特殊站姿（Breast2_Idle）。状态小窗　WipeBreastSuper，动画时钟已推进。HUD 立绘图层已变。表情设置　Face_Shy3。小窗片段 In。
+禁用快速旅行。关联小窗 WipeBreastSuper。
+动作、受击与延时复测
+Lv1 · 移动输入对照（1.81 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。动作 特殊站姿（Breast2_Idle）。
+关卡内的实际对照
+道路 Road_2_2_Entrance · 　设置 Lv1，单项条件 未通过 → 通过，整个条件组 未通过 → 通过。
+携带 Lv0 进入 Road_2_2_Entrance，进场后的等级 0。事件对象 未捕获。
+携带 Lv1 进入 Road_2_2_Entrance，进场后的等级 1。事件对象 RemoveBreastSuperBoot。
+原场景与画廊的配置线索
+关卡事件写入　道路 Road_2_2_Livestock · Add / StartBreastSuper。道路 Road_2_2_Livestock_go · Add / Init/Condition。道路 Road_2_2_Livestock_go · Add / Init/Active Go2。
+关卡读取等级　下水道 Dungeon_Sewage_Start · Success/Start jumping and walking（Lv = 0）。道路 Road_2_2_Entrance · Event/RemoveBreastSuperBoot（Lv = 1）。道路 Road_2_2_Entrance · Event/RemoveBreastCollision（Lv = 1）。道路 Road_2_2_Entrance · SceneChangeGuide/Event（Lv = 0）。
+画廊预置　猪人 · Road_2_2_Entrance / ResumeBreast，预置 Lv1。猪人 · Road_2_2_Livestock / Continue_Hold_Breast2，预置 Lv1。猪人 · Road_2_2_Livestock_go / GO1_Milk，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+1717855074	手铐	服装破损	Broken2
+这个 ID 的社区名是「服装破损」，游戏文字却显示「手铐」。它有独立的衣损和立绘设置。
+观察方法　对照真正的 Handcuffed 项。用动作控制器、移动速度和近战测试区分。
+等级与条件　本 ID 实测衣损变化。状态表复用「手铐」文字，缺少真正 Handcuffed 的近战控制器替换配置。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　手铐
+衣损等级 1 → 2。
+HUD 立绘图层已变。表情设置　Face_Shy3。
+衣损配置 Lv2。
+动作、受击与延时复测
+Lv1 · 要求近战出招（3.01 秒）　动作 Melee。
+关卡内的实际对照
+洞窟 Dungeon_Cave_Prison1 · 　设置 Lv1，单项条件 未通过 → 通过，整个条件组 未通过 → 通过。
+原场景与画廊的配置线索
+关卡事件写入　修道院 Monastery · Add / Main/Condition。沼泽 Dungeon_Swamp_Boss_GO1 · Add / Default/Condition。沼泽 Dungeon_Swamp_Boss_GO2 · Add / Default/Condition (1)。
+关卡读取等级　洞窟 Dungeon_Cave_Prison1 · GO/Broken2（Lv > 0）。洞窟 Dungeon_Cave_Prison1 · AfterGOEvent/AddBreak2（Lv = 0，本组共 2 项）。
+画廊预置　亚人的牢房 · Dungeon_Cave_Prison1 / Go01_Broken2，预置 Lv1。亚人的牢房 · Dungeon_Cave_Prison1 / Go02_Broken2，预置 Lv1。亚人的牢房 · Dungeon_Cave_Prison1 / Go03_Broken2，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+909664822	丧尸化的诅咒 1/3	丧尸化	ChangeZombie
+丧尸化诅咒按阶段变化。前三层各有不同插图，末层的处理另列。
+观察方法　守墓人出现在 Road_2_1。其 AddAbnormal 标签写入诅咒。先逐层对照插图。画廊里的失败片段另有自己的预设。
+等级与条件　三个诅咒阶段和最终丧尸化是四个可设等级。末档没有沿用前三档的状态小窗配置。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　丧尸化的诅咒 1/3
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeZombie1，实例已生成。
+关联小窗 WipeZombie1。
+Lv2　丧尸化的诅咒 2/3
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeZombie2，实例已生成。
+关联小窗 WipeZombie2。
+Lv3　丧尸化的诅咒 3/3
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeZombie3，实例已生成。
+关联小窗 WipeZombie3。
+Lv4　丧尸化
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+同时出现的小窗　WipeZombie3。
+本级无额外的上述数值或插图配置。
+原场景与画廊的配置线索
+关卡事件写入　道路 Road_2_1 · Add / AddAbnormal。道路 Road_2_1 · Add / AddAbnormalEnd。修道院 MonasteryGo_HaanjaZombie · Add / StartAnimation。
+画廊预置　守墓人 · Road_2_1 / Failure，预置 Lv3。Road_0_n2 / Failure，预置 Lv3。Road_0_n3 / Failure，预置 Lv3。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+892745521	思考障碍	混浊	Clouding
+游戏描述为意识混浊、思考能力下降。
+观察方法　洞窟监牢 Dungeon_Cave_Prison1 的怀孕败北分支会写入本项。单开状态只能检验这一项本身。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　思考障碍
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+原场景与画廊的配置线索
+关卡事件写入　洞窟 Dungeon_Cave_Prison1 · Add / Main/Condition。洞窟 Dungeon_Cave_Prison2 · Add / Chose : Yes/Conditon。洞窟 Dungeon_Cave_Go_Pregnant · Add / Main/Status。
+
+895562034	剧毒	剧毒	DeadlyPoison
+剧毒会连续扣除 HP，持续时间比普通中毒短。
+观察方法　关闭锁血，在安全处看血条连续下降并等待状态消退。
+等级与条件　普通模式每次伤害参数为 3，附加时即可结算，间隔 0.5 秒，计时配置 3 秒。
+持续时间　游戏定时参数 3 秒。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　剧毒
+HP 120 → 105。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 延长观察（5.03 秒）　HP 120 → 102。约 3.02 秒读回 Lv0。
+关卡内的实际对照
+道路 Road_TownUnder3 · 　提交该游戏对象的原始伤害参数，HP 120 → 95，状态等级 0 → 0/1。
+原场景与画廊的配置线索
+攻击判定挂载　道路 Road_TownUnder3 · 巫婆 · HagBulletPotion/Sender（概率字段 100%）。道路 Road_TownUnder3 · SlugBullet_Mucus/Sender（概率字段 100%）。
+
+960050227	污秽 1/10	污秽	Defilement
+污秽改变挣脱拘束的输入倍率，也有逐级不同的插图。
+观察方法　站立时看状态插图。实际挣脱快慢要在可以挣脱的敌人拘束中比较。
+等级与条件　Lv1 的挣脱倍率为 1，Lv2 起降低，Lv10 为 0.15。该读数是游戏挣脱计算的输入，不是逐次计时的脱身时长。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　污秽 1/10
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeDefilement1，动画时钟已推进。小窗片段 wipe_defilement_in。
+关联小窗 WipeDefilement1。
+Lv2　污秽 2/10
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeDefilement2，动画时钟已推进。小窗片段 wipe_defilement_in。
+挣脱系数 0.9。关联小窗 WipeDefilement2。
+Lv3　污秽 3/10
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeDefilement3，动画时钟已推进。小窗片段 wipe_defilement_in。
+挣脱系数 0.8。关联小窗 WipeDefilement3。
+Lv4　污秽 4/10
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeDefilement4，动画时钟已推进。小窗片段 wipe_defilement_in。
+挣脱系数 0.7。关联小窗 WipeDefilement4。
+Lv5　污秽 5/10
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeDefilement5，动画时钟已推进。小窗片段 wipe_defilement_in。
+挣脱系数 0.6。关联小窗 WipeDefilement5。
+Lv6　污秽 6/10
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeDefilement6，动画时钟已推进。小窗片段 wipe_defilement_in。
+挣脱系数 0.5。关联小窗 WipeDefilement6。
+Lv7　污秽 7/10
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeDefilement7，动画时钟已推进。小窗片段 wipe_defilement_in。
+挣脱系数 0.4。关联小窗 WipeDefilement7。
+Lv8　污秽 8/10
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeDefilement8，动画时钟已推进。小窗片段 wipe_defilement_in。
+挣脱系数 0.3。关联小窗 WipeDefilement8。
+Lv9　污秽 9/10
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeDefilement9，动画时钟已推进。小窗片段 wipe_defilement_in。
+挣脱系数 0.2。关联小窗 WipeDefilement9。
+Lv10　污秽 10/10
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeDefilement10，动画时钟已推进。表情设置　Face_Shy3。小窗片段 wipe_defilement_in。
+挣脱系数 0.15。关联小窗 WipeDefilement10。
+关卡内的实际对照
+道路 Road_TownUnder3 · 　提交该游戏对象的原始伤害参数，HP 120 → 95，状态等级 0 → 0/1。
+原场景与画廊的配置线索
+攻击判定挂载　幻梦树 Road_TreeBoss · 幻梦树藤鞭 · Par_Spore/DamageSender（概率字段 100%）。幻梦树 Road_TreeBoss · 幻梦树 · Par_Spore/DamageSender（概率字段 100%）。道路 Road_TownUnder3 · 巫婆 · HagBulletPotion/Sender（概率字段 100%）。
+关卡事件写入　教堂 Dungeon_Cathedral_Dining1 · Add / RecoverMP。教堂 Dungeon_Cathedral_Hall_Boss · Add / Condition。教堂 Dungeon_Cathedral_Hall_Boss · Add / SendDamage。
+
+1630561332	黑暗	倒地	Down2
+显示为「黑暗」的普通倒地变体，带倒地动作和屏幕后处理。
+观察方法　在地面开启看角色姿势，再和开关前的画面边缘比较。
+等级与条件　原生组件指定 Down2 及结束动作，下令时表现与同名的基础 Blinded 不同。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　黑暗
+操作标记　被抓取、受击（无敌）、击退。
+角色动作　倒地（Down2）。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 游戏受击流程（4 秒）　当前 MP 130 → 130。动作 倒地（Down2）。
+Lv1 · 移动输入对照（1.8 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。动作 倒地（Down2）。
+关卡内的实际对照
+城镇 Town_Raid · 　提交该游戏对象的原始伤害参数，HP 1 → 0，状态等级 0 → 0。
+原场景与画廊的配置线索
+攻击判定挂载　城镇 Town_Raid · 中型亚人（基类 · 持棍型） · Root/Club2DamageSedner（HP1）。洞窟 Dungeon_Cave1 · 中型亚人（基类 · 持棍型） · Root/Club2DamageSedner（HP1）。洞窟 Dungeon_Cave_Prison1 · Root/AttackDamageSedner（HP1）。
+画廊预置　亚人 · Ga_DemihumanM_Down2 / Down2，预置 Lv1。面具亚人 · Ga_DemihumanM_Spear / Down2，预置 Lv1。女村民 · Ga_VillagerFemale / Dead，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+959538532	黑暗	倒地	Down2ForSewageBoss
+下水道 Boss 的倒地变体。与普通 Down2 共用动作，配置允许后续拘束。
+观察方法　在地面可看倒地。原 Boss 对倒地角色的后续动作是额外条件。
+等级与条件　配置允许倒地下的后续拘束。攻击来源表里的 HP1 是游戏条件枚举。补测提交实际伤害参数时单独注明。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　黑暗
+操作标记　受击（无敌）、击退。
+角色动作　倒地（Down2）。
+本级无额外的上述数值或插图配置。
+关卡内的实际对照
+下水道 Dungeon_Sewage_Boss · 　提交该游戏对象的原始伤害参数，HP 1 → 1，状态等级 0 → 0。
+原场景与画廊的配置线索
+攻击判定挂载　下水道 Dungeon_Sewage_Boss · 免疫体 · Root/DamageSender（HP1）。
+
+1667393074	酩酊	醉酒	Drunk
+酩酊有时间限制，能改变表情设置，并尝试驱动醉酒画面效果。
+观察方法　观察表情、目标滤镜是否存在及计时结束。滤镜有目标和屏幕实见是两种证据。
+等级与条件　Town_Raid 读到表情设置变化，但醉酒扩展找到的场景滤镜目标是 0。酒馆 Town_Pub 另有专门读取醉酒等级的事件条件。
+持续时间　游戏定时参数 15 秒。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　酩酊
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+表情设置　Face_Shy3。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 延长观察（17 秒）　滤镜控制权重最高 0，查到的目标滤镜 0 个。约 15.06 秒读回 Lv0。
+关卡内的实际对照
+城镇 Town_Pub · 　设置 Lv1，单项条件 未通过 → 通过，整个条件组 未通过 → 未通过。
+原场景与画廊的配置线索
+关卡事件写入　城镇 Town_Drunk · Add / Init/Add abormal。
+关卡读取等级　城镇 Town_Pub · After Raid/If :Has Brandy But not Drunk（Lv = 0，本组共 2 项）。城镇 Town_Pub · After Raid/If : Drunk（Lv > 0，本组共 2 项）。
+画廊预置　醉汉 · Town_Drunk / Drunk，预置 Lv1。醉汉 · Town_Drunk / Drunk2，预置 Lv1。醉汉 · Town_Drunk / Drunk3，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+926036019	无法行动	活埋	Entombed
+「无法行动」是活埋情境所用的状态名。
+观察方法　修道院事件能设置此项。「无法行动」是游戏名称。脱离原场景后，实际控制限制要看本项的移动试验。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　无法行动
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 移动输入对照（1.8 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。
+原场景与画廊的配置线索
+关卡事件写入　修道院 Monastery · Add / abn。村庄 Dungeon_Village_Boss · Add / abn。村庄 Dungeon_Village_Boss_Go1 · Add / abn。
+
+1650681443	魔种 1/3	邪木种子	EvilWoodSeed
+魔种逐级改变插图和 MP 上限。
+观察方法　逐级查看状态插图及 MP 上限。同化末期另有 Assimilation_Seed 入口。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　魔种 1/3
+当前 MP 130 → 115。
+状态小窗　EvilWoodSeed1，实例已生成。
+MP 容量修正 -15。关联小窗 EvilWoodSeed1。
+Lv2　魔种 2/3
+当前 MP 130 → 115。
+状态小窗　EvilWoodSeed2，实例已生成。
+MP 容量修正 -15。关联小窗 EvilWoodSeed2。
+Lv3　魔种 3/3
+当前 MP 130 → 110。
+状态小窗　EvilWoodSeed3，实例已生成。
+MP 容量修正 -20。关联小窗 EvilWoodSeed3。
+动作、受击与延时复测
+Lv1 · 延长观察（1.21 秒）　MP 上限 130 → 115。
+Lv2 · 延长观察（1.21 秒）　MP 上限 130 → 115。
+Lv3 · 延长观察（1.2 秒）　MP 上限 130 → 110。
+原场景与画廊的配置线索
+关卡事件写入　幻梦树 Road_TreeBoss · Add / AddAbnormal。
+
+926245473	睡意	昏睡	FallSleep
+先出现受伤般的困倦动作和减速，随后定时结算致命伤害。
+观察方法　在游戏正常计时、无锁血的情况下等待。面板展开自动暂停会中止计时。
+等级与条件　Lv1 的自动致命伤害计时为 8 个游戏秒。测试期间保持可操控且游戏未暂停。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　睡意
+行走倍率 1 → 0.5。操作标记　跑步、跳跃、攻击、被抓取、受击（无敌）。
+角色动作　受伤待机（Idle_Injured2）。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 延长观察（12 秒）　HP 120 → 0。动作 受伤待机（Idle_Injured2） → Down。约 7.96 秒出现 HP 归零。
+原场景与画廊的配置线索
+本轮扫描的区域、攻击、事件标签和画廊预设中未找到可明确归属的来源。代码内条件仍可能存在。
+
+812003637	埃涅努特的饲育场	饲育	Feed
+埃涅努特饲育场状态带有 MP 容量调整。
+观察方法　Road_4_0 的失败后续会附加本项。普通地图可以直接用 MP 上限验证。重现饲育演出要走原事件。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　埃涅努特的饲育场
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+MP 容量修正 +200。
+动作、受击与延时复测
+Lv1 · 延长观察（1.21 秒）　MP 上限 130 → 330。
+原场景与画廊的配置线索
+关卡事件写入　道路 Road_4_0 · Add / R18_Sequence/Condition。道路 Road_4_0_GO02 · Add / Reset。
+
+875902512	青蛙卵	蛙卵	FrogEgg
+青蛙卵状态设有怀孕体态标记和专用状态插图。
+观察方法　地下道路 Road_TownUnder1 的中型蛙 GameOver 标签写入此项。单开时对照状态小窗。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　青蛙卵
+体态　怀孕体态。怀孕判定转为真。
+状态小窗　WipeFrogEgg，实例已生成。HUD 立绘图层已变。
+关联小窗 WipeFrogEgg。
+原场景与画廊的配置线索
+关卡事件写入　道路 Road_TownUnder1 · Add / GameOver。道路 Road_TownUnder1_Go · Add / Init/Condition。
+
+909140581	青蛙的苗床	大蛙卵	FrogLEgg
+青蛙的苗床变体，使用另一张状态插图。
+观察方法　地下道路 Road_TownUnder2 的大型蛙拘束事件会写入此项。正常状态与敌人拘束流程分别观察。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　青蛙的苗床
+体态　怀孕体态。怀孕判定转为真。
+状态小窗　WipeFrogSemen，实例已生成。HUD 立绘图层已变。
+关联小窗 WipeFrogSemen。
+原场景与画廊的配置线索
+关卡事件写入　道路 Road_TownUnder2 · Add / Hold_Inject。道路 Road_TownUnder2_Go · Add / Init/Conditon。
+
+946092089	菌床	菌床	FungalBed
+菌床情境状态。游戏数据的计时与独立角色动作需要分别看。
+观察方法　道路 Road_5_n2_Go 的败北场景在初始化时设置菌床。直接在普通地图打开时，观察表格内列出的变化。
+持续时间　定时字段为 0，不能据此推断立即消退。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　菌床
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+原场景与画廊的配置线索
+关卡事件写入　道路 Road_5_n2_Go · Add / Init/Condition。
+
+862086243	外神的母体	外之一	GO_OuterOne
+外神的母体状态，带专属状态插图。
+观察方法　教堂大厅 Boss 败北分支 Dungeon_Cathedral_Hall_Boss_Go2 在淡入时写入此项。其小窗能在普通地图单独检验。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　外神的母体
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　wipe_go_outerone，实例已生成。
+关联小窗 wipe_go_outerone。
+原场景与画廊的配置线索
+关卡事件写入　教堂 Dungeon_Cathedral_Hall_Boss_Go2 · Add / FadeIn。
+
+1650811237	产卵器官	胃袋	GO_Stomach
+产卵器官状态，配置了触手怀孕相关插图。
+观察方法　下水道 Boss 败北分支 Dungeon_Sewage_Boss_Go 会在后续事件初始化时写入。小窗和这一段场景剧情分别记录。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　产卵器官
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeTentaclePregnant，动画时钟已推进。小窗片段 Blink_Shine。
+关联小窗 WipeTentaclePregnant。
+原场景与画廊的配置线索
+关卡事件写入　下水道 Dungeon_Sewage_Boss_Go · Add / GO/Condition。
+
+912668513	手的束缚	手部束缚	HandRestraints
+双手受束缚的剧情标记，配置禁止快速旅行。
+观察方法　配置禁止快速旅行。与有手铐近战的 Handcuffed 对照。此次未定位能单由这个 ID 触发的剧情。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　手的束缚
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+禁用快速旅行。
+动作、受击与延时复测
+Lv1 · 延长观察（2.01 秒）　窗末 Lv1，未增加可辨识的角色动作。
+Lv1 · 移动输入对照（1.81 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。
+原场景与画廊的配置线索
+本轮扫描的区域、攻击、事件标签和画廊预设中未找到可明确归属的来源。代码内条件仍可能存在。
+
+926180450	手铐	手铐	Handcuffed
+真正替换近战判定和角色控制器的手铐。
+观察方法　站立、行走、尝试近战时最容易与 Broken2 区分。
+等级与条件　控制器替换为手铐动作，同时替换近战伤害判定。角色速度、能否施法和近战动作可以分别观察。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　手铐
+行走倍率 1 → 0.5。起跳倍率 1 → 0.5。操作标记　跑步、魔法。
+角色动作　手铐待机（Broken2_Idle）。HUD 立绘图层已变。
+禁用快速旅行。
+动作、受击与延时复测
+Lv1 · 要求近战出招（3.01 秒）　动作 手铐待机（Broken2_Idle） → Broken2_Melee。
+Lv1 · 移动输入对照（1.81 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。动作 手铐待机（Broken2_Idle）。
+关卡内的实际对照
+洞窟 Dungeon_Cave_Prison2 · 　设置 Lv1，单项条件 通过 → 未通过，整个条件组 通过 → 未通过。
+原场景与画廊的配置线索
+关卡事件写入　洞窟 Dungeon_Cave_Prison2 · Add / SetHandCuffCheck/AddHandCuff。
+关卡读取等级　洞窟 Dungeon_Cave_Prison2 · Init/SetHandCuffCheck（Lv = 0）。
+画廊预置　其他1 · Ga_Player_Other_1_Broken2 / Broken2_Idle，预置 Lv1。其他1 · Ga_Player_Other_1_Broken2 / Broken2_Walk，预置 Lv1。其他1 · Ga_Player_Other_1_Broken2 / Broken2_Jump，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+960049207	水蛭黏附	不孕	Infertility
+社区名为「不孕」，但这个 ID 在本版复用了「水蛭黏附」的名称及说明。
+观察方法　本 ID 的本地化文字复用了水蛭黏附。测试没有由这一条文字确认吸 MP 或不孕判定。与加护是不同 ID。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　水蛭黏附
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 延长观察（3 秒）　窗末 Lv1，未增加可辨识的角色动作。
+Lv1 · 移动输入对照（1.8 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。
+原场景与画廊的配置线索
+本轮扫描的区域、攻击、事件标签和画廊预设中未找到可明确归属的来源。代码内条件仍可能存在。
+
+825765986	不孕的加护	不孕的加护	InfertilityBlessing
+保护角色免受魔物怀孕判定，与丧失加护互斥。
+观察方法　切换后先核对另一项，再看原生怀孕条件。直接打开加护不会生成怀孕事件。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　不孕的加护
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+关卡内的实际对照
+城镇 Town_Alley · 　设置 Lv1，单项条件 通过 → 未通过，整个条件组 通过 → 未通过。
+原场景与画廊的配置线索
+只找到事件修改或移除的例子　教堂 Dungeon_Cathedral_Under3_1 · Remove / BreakInfertilityBlesseing/DeleteInfertilityBlessing。梦境 Dream_Slug_Villager_Go1 · Remove / BreakInfertilityBlesseing/DeleteInfertilityBlessing。
+关卡读取等级　道路 Road_2_1_GO · Pregnant/PreganantEvents（Lv = 0，本组共 3 项）。洞窟 Dungeon_Cave_Prison1 · AfterGOEvent/PreganantEvents（Lv = 0，本组共 3 项）。村庄 Dungeon_Village4_Go · ExceptGO2/PreganantEvents（Lv = 0，本组共 3 项）。教堂 Dungeon_Cathedral_Under3_1 · PregnantEvent/PreganantEvents（Lv = 0，本组共 3 项）。
+
+895628336	水蛭的卵 1/2	水蛭的卵	LeechEgg
+水蛭卵分三档，涉及魔力容量、体态、插图及高等级的延时动作。
+观察方法　按等级观察。高等级在地面继续等候，不能只看开启的第一帧。
+等级与条件　附生组件引用水蛭后续对象，等待参数为 7 秒。关卡还会独立读取卵的等级。空场等待、进入沼泽和地图门槛分列。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　水蛭的卵 1/2
+当前 MP 130 → 120。
+状态小窗　LeechEgg3，实例已生成。
+MP 容量修正 -10。关联小窗 LeechEgg3。
+Lv2　水蛭的卵 2/2
+行走倍率 1 → 0.5。操作标记　跑步、跳跃、攻击、被抓取、受击（无敌）。体态　怀孕体态。怀孕判定转为真。当前 MP 130 → 110。
+角色动作　受伤待机（Idle_Injured2）。状态小窗　LeechEgg4，实例已生成。HUD 立绘图层已变。表情设置　Face_Shy3。
+MP 容量修正 -20。关联小窗 LeechEgg4。
+Lv3　水蛭的苗床
+当前 MP 130 → 100。
+角色动作　受伤待机（Idle_Injured2）。状态小窗　LeechEgg5，实例已生成。表情设置　Face_Shy3。
+MP 容量修正 -30。沿用上一级立绘参数。关联小窗 LeechEgg5。
+动作、受击与延时复测
+Lv2 · 延长观察（9.03 秒）　MP 上限 130 → 110。动作 受伤待机（Idle_Injured2）。
+Lv3 · 延长观察（14.01 秒）　MP 上限 130 → 100。动作 受伤待机（Idle_Injured2）。
+Lv1 · 延长观察（10.01 秒）　MP 上限 130 → 120。
+关卡内的实际对照
+沼泽 Dungeon_Swamp2 · 　设置 Lv1，单项条件 未通过 → 通过，整个条件组 未通过 → 未通过。
+携带 Lv0 进入 Dungeon_Swamp2_1，进场后的等级 0。事件对象 Default。
+携带 Lv3 进入 Dungeon_Swamp2_1，进场后的等级 3。事件对象 Default。
+原场景与画廊的配置线索
+关卡事件写入　沼泽 Dungeon_Swamp2 · Add / HoldEnd。沼泽 Dungeon_Swamp2 · Add / GameOver。沼泽 Dungeon_Swamp_Boss_GO1 · Add / Default/Condition (1)。
+关卡读取等级　沼泽 Dungeon_Swamp2 · Event/SwampLeechEggGO（Lv = 1，本组共 2 项）。沼泽 Dungeon_Swamp2 · Event/SwampLeechEggGO (1)（Lv ≥ 2，本组共 2 项）。沼泽 Dungeon_Swamp5 · Event/SwampLeechEggGO（Lv < 2，本组共 2 项）。沼泽 Dungeon_Swamp5 · Event/SwampLeechEggGO (1)（Lv ≥ 2，本组共 2 项）。
+画廊预置　怀子水蛭 · Ga_LeechBaby_SwampEnd / Go_End1，预置 Lv2。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+1697985080	水蛭的苗床	水蛭的卵	LeechEgg_Boss
+Boss 场景的水蛭苗床有自己的状态插图。
+观察方法　这个独立 ID 使用 Boss 苗床小窗，在修道院相关事件标签中也有写入。与普通水蛭卵 Lv3 分开看。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　水蛭的苗床
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　LeechEgg_Boss，实例已生成。
+关联小窗 LeechEgg_Boss。
+原场景与画廊的配置线索
+关卡事件写入　修道院 Monastery · Add / abn。沼泽 Dungeon_Swamp_Boss_GO2 · Add / abn。村庄 Dungeon_Village_Boss_Go1 · Add / abn。
+
+959930726	水蛭黏附	水蛭寄生	LeechInfestation
+游戏说明描述小水蛭黏附、吸收魔力，以及运动或冲击后的脱落。
+观察方法　比较独立开关与原水蛭实际附身。表中不把单独持有 ID 当成已生成一只水蛭。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　水蛭黏附
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 延长观察（9.03 秒）　窗末 Lv1，未增加可辨识的角色动作。
+Lv1 · 移动输入对照（1.8 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。
+关卡内的实际对照
+梦境 Dream_Slug_Villager · 　提交该游戏对象的原始伤害参数，HP 120 → 120，状态等级 0 → 0。
+原场景与画廊的配置线索
+攻击判定挂载　沼泽 Dungeon_Swamp_Boss · WeaponLeechBullet2/Collider（概率字段 100%）。沼泽 Dungeon_Swamp4 · WeaponLeechBullet2/Collider（概率字段 100%）。梦境 Dream_Slug_Villager · WeaponLeechBullet/Collider（概率字段 100%）。
+
+876032055	水蛭的成长	水蛭寄生（拘束）	LeechInfestation_Hold
+表示附身水蛭已经成长的阶段。
+观察方法　沼泽 Dungeon_Swamp4 中幼蛭的抱持标签会写入这一阶段。要验证原拘束，应由活的幼蛭进入抱持。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　水蛭的成长
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 延长观察（4 秒）　窗末 Lv1，未增加可辨识的角色动作。
+原场景与画廊的配置线索
+关卡事件写入　沼泽 Dungeon_Swamp4 · Add / LeechBaby_Hold。
+
+909522533	四肢缺损	断肢	LimbLoss
+用于四肢缺损情境。
+观察方法　修道院遇袭的败北分支 Monastery_Raid_Go 在立绘事件中写入。表里另列脱离该情境后的移动对照。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　四肢缺损
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 移动输入对照（1.82 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。
+原场景与画廊的配置线索
+关卡事件写入　修道院 Monastery_Raid_Go · Add / Portrait。
+
+959853109	家畜寄生体 1/2	家畜寄生	LivestockParasite
+家畜寄生有两档，对应不同的状态插图。
+观察方法　在两档间切换，看插图和表情。相关村庄事件另列。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　家畜寄生体 1/2
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeLivestockParasite1，实例已生成。
+关联小窗 WipeLivestockParasite1。
+Lv2　家畜寄生体 2/2
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeLivestockParasite2，实例已生成。表情设置　Face_Shy3。
+关联小窗 WipeLivestockParasite2。
+原场景与画廊的配置线索
+关卡事件写入　道路 Road_2_2_Entrance · Add / WaitAndResume/Change abnormal setting。道路 Road_2_2_Livestock · Add / AddAbnormal。城镇 Town_DartyHouse · Add / AddAbnormal。
+画廊预置　猪人 · Road_2_2_Livestock / Continue_Breast，预置 Lv1。猪人 · Road_2_2_Livestock / Continue_Breast2，预置 Lv2。猪人 · Road_2_2_Livestock / Continue_Hold_Breast2，预置 Lv2。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+875574114	家畜	家畜化	Livestock_Pig
+家畜化的场景状态，有怀孕标记和状态插图。
+观察方法　畜舍道路败北分支 Road_2_2_Livestock_go 在后续事件写入该状态。单开能否显示插图可独立检验。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　家畜
+体态　怀孕体态。怀孕判定转为真。
+状态小窗　WipeBaby，动画时钟已推进。HUD 立绘图层已变。小窗片段 Idle。
+关联小窗 WipeBaby。
+原场景与画廊的配置线索
+关卡事件写入　道路 Road_2_2_Livestock_go · Add / Go4/Condition。
+
+1650603577	淫纹诅咒 1/3	淫纹	LustMarkCurse
+淫纹诅咒从层数累积到完成状态，末档才配置专用插图和挣脱倍率变化。
+观察方法　逐层查看。前三档与最后一档区别最大。
+等级与条件　前三档主要积累诅咒，Lv4 有状态插图与 0.8 的挣脱参数。教堂事件另有对 Lv4 的判断。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　淫纹诅咒 1/3
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+Lv2　淫纹诅咒 2/3
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+Lv3　淫纹诅咒 3/3
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+Lv4　淫纹
+挣脱输入倍率 1 → 0.8。
+状态小窗　WipeLustMark，动画时钟已推进。小窗片段 LustMark_Blink。
+挣脱系数 0.8。关联小窗 WipeLustMark。
+关卡内的实际对照
+教堂 Dungeon_Cathedral_Under3_1 · 　设置 Lv4，单项条件 通过 → 未通过，整个条件组 未通过 → 未通过。
+原场景与画廊的配置线索
+关卡事件写入　教堂 Dungeon_Cathedral_Under3_1 · Add / EndSetup。教堂 Dungeon_Cathedral_Under3_1 · Add / AddAbnormal。梦境 Dream_Slug_Villager_Go1 · Add / AddAbnormal。
+关卡读取等级　教堂 Dungeon_Cathedral_Under3_1 · GameOver/Continue（Lv ≠ 4，本组共 3 项）。
+画廊预置　人杖神官 · Dungeon_Cathedral_Under3_1 / Continue_Faild，预置 Lv4。人杖神官 · Dungeon_Cathedral_Under3_1 / GO2_Continue，预置 Lv4。人杖神官 · Dungeon_Cathedral_Under3_1 / GO3，预置 Lv4。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+875651684	发情	淫乱	Lustfull
+短时发情，影响挣脱输入，与污秽同开时需读取组合后的倍率。
+观察方法　在未暂停时等待解除，或在拘束中比较挣脱。
+持续时间　游戏定时参数 5 秒。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　发情
+挣脱输入倍率 1 → 0.9。
+表情设置　Face_Shy3。
+挣脱系数 0.9。
+动作、受击与延时复测
+Lv1 · 与污秽 Lv4 合并（7.01 秒）　挣脱倍率 1 → 1。约 5.08 秒读回 Lv0。
+原场景与画廊的配置线索
+关卡事件写入　村庄 Dungeon_Village4 · Add / AddAbnormal。梦境 Dream_Slug_Villager · Add / Main/Condition。梦境 Dream_Slug_Villager · Add / Hold_End_Voice2。
+
+875968056	发情	淫乱（永久）	Lustfull_Forever
+常驻的发情变体，同样配置挣脱倍率。
+观察方法　与短时版本比较持续时间和表情。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　发情
+挣脱输入倍率 1 → 0.9。
+未见专属角色片段或状态小窗。
+挣脱系数 0.9。
+动作、受击与延时复测
+Lv1 · 与污秽 Lv4 合并（7.02 秒）　挣脱倍率 1 → 0.9。
+原场景与画廊的配置线索
+关卡事件写入　修道院 Monastery · Add / Main/Condition。村庄 Dungeon_Village4 · Add / AddAbnormal。村庄 Dungeon_Village4_Go · Add / Start/AbnormalReset。
+画廊预置　青年村民‧异变 · Dungeon_Village4_Go / Go1，预置 Lv1。女村民‧异变 · Dungeon_Village4_Go / Go2，预置 Lv1。肥大化的异变体 · Dungeon_Village4_Go / Go3，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+842555749	洗脑	面具	Mask
+洗脑面具会更换动作控制器、立绘，并限制多项操作。
+观察方法　在可操控场景开启，观察站姿、移动和动作开关。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　洗脑
+行走倍率 1 → 0.5。起跳倍率 1 → 0.5。操作标记　跑步、蹲下、跳跃、攻击、魔法。
+角色动作　面具待机（Mask_Idle）。HUD 立绘图层已变。
+禁用快速旅行。
+动作、受击与延时复测
+Lv1 · 延长观察（2.01 秒）　动作 面具待机（Mask_Idle）。
+Lv1 · 移动输入对照（1.81 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。动作 面具待机（Mask_Idle）。
+关卡内的实际对照
+教堂 Dungeon_Cathedral_Under3_1 · 　设置 Lv1，单项条件 未通过 → 通过，整个条件组 未通过 → 通过。
+原场景与画廊的配置线索
+关卡事件写入　教堂 Dungeon_Cathedral_Under3_1 · Add / Main/Condition。教堂 Dungeon_Cathedral_Under3_1 · Add / Go2_Failure/Condition。教堂 Dungeon_Cathedral_Under3_1 · Add / Damage。
+关卡读取等级　教堂 Dungeon_Cathedral_Under3_1 · GameOver/GO2（Lv = 0，本组共 2 项）。教堂 Dungeon_Cathedral_Under3_1 · GameOver/Continue（Lv = 0，本组共 3 项）。教堂 Dungeon_Cathedral_Under3_1 · ChangeSceneObject/Accept Pregnancy（Lv = 1）。教堂 Dungeon_Cathedral_Under3_1 · Player/If : No Mask Player（Lv = 0）。
+画廊预置　人杖神官 · Dungeon_Cathedral_Under3_1 / GO3，预置 Lv1。其他2 · Ga_Player_Other_2_Mask / Mask_Idle，预置 Lv1。其他2 · Ga_Player_Other_2_Mask / Mask_Walk，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+892429874	肉芽	肉芽	MeatBud
+肉芽早期有对应状态插图。游戏说明写明初期影响轻微。
+观察方法　修道院教学区域 Monastery_Tutorial3 的奶娘相关事件有 MeatBud 标签。可和「肉的萌芽」两张状态小窗对照。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　肉芽
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeMeatBud，实例已生成。
+关联小窗 WipeMeatBud。
+原场景与画廊的配置线索
+关卡事件写入　修道院 Monastery_Tutorial3 · Add / MeatBud。教堂 Dungeon_Cathedral_Hall_Boss_Go1 · Add / MeatBud。
+
+811819831	肉的萌芽	肉芽生长	MeatBuding
+肉芽成长阶段，使用另一张状态插图。
+观察方法　同一教学区域的后续标签 MeatBuding 写入成长阶段。直接设置时看对应小窗。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　肉的萌芽
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeMeatBudding，实例已生成。
+关联小窗 WipeMeatBudding。
+原场景与画廊的配置线索
+关卡事件写入　修道院 Monastery_Tutorial3 · Add / MeatBuding。教堂 Dungeon_Cathedral_Hall_Boss_Go1 · Add / MeatBuding。
+
+1650800693	肉触手束缚	肉触手束缚	MeatTentacleCluster1Bind
+丛生触手的拘束状态，有专用抱持动作。
+观察方法　选择本 ID 后看玩家是否进入拘束，以及动画轨道是否切换。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　肉触手束缚
+行走倍率 1 → 0.5。起跳倍率 1 → 0.8。操作标记　跑步。体态　体液附着。进入拘束。
+角色动作　触手拘束（Hold_Mucus）。同时出现的小窗　WipeDefilement1、Wipe_MucusSound。HUD 立绘图层已变。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 延长观察（3.01 秒）　动作 触手拘束（Hold_Mucus）。
+关卡内的实际对照
+下水道 Dungeon_Sewage4 · 　提交该游戏对象的原始伤害参数，HP 120 → 110，状态等级 0 → 0/1。
+原场景与画廊的配置线索
+攻击判定挂载　下水道 Dungeon_Sewage4 · 丛生触手（二） · Root/DamageSender（概率字段 100%）。
+
+926038369	母乳分泌	母乳分泌	Milk
+母乳分泌配置增加角色受击时的 MP 伤害。
+观察方法　看受击前后 MP。静止时通常看不出数值差异。是否同时有胀乳需另查。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　母乳分泌
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+受击 MP 参数 +2。
+动作、受击与延时复测
+Lv1 · 游戏受击流程（2.01 秒）　HP 120 → 115。受击 MP 参数 0 → 2。当前 MP 130 → 130。
+原场景与画廊的配置线索
+关卡事件写入　道路 Road_4_0 · Add / Breast。道路 Road_4_0_GO02 · Add / Reset。道路 Road_Mountain1_GO1_Breast · Add / Initialize。
+画廊预置　猪人 · Road_2_2_Livestock / Continue_Breast2，预置 Lv1。猪人 · Road_2_2_Livestock / Continue_Hold_Breast2，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+892483896	催眠	精神支配	MindControl
+催眠改变表情与受伤移动状态。游戏描述还提到向敌人靠近。
+观察方法　先看站姿和移动。追向特定敌人需要有合适目标，空场地不能验证这部分。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　催眠
+行走倍率 1 → 0.3。操作标记　跑步、蹲下、跳跃、攻击、被抓取、受击（无敌）。
+角色动作　受伤待机（Idle_Injured2）。表情设置　Face_Hollow。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 延长观察（3.01 秒）　动作 受伤待机（Idle_Injured2）。
+Lv1 · 移动输入对照（1.8 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。动作 受伤待机（Idle_Injured2）。
+原场景与画廊的配置线索
+关卡事件写入　教堂 Dungeon_Cathedral_Dining1 · Add / Condition。
+画廊预置　食堂主管 · Ga_SistarTentacle / Hold_Loop，预置 Lv1。食堂主管 · Ga_SistarTentacle / Hold_Loop2，预置 Lv1。食堂主管 · Ga_SistarTentacle / Hold_End，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+828585015	意识改变	精神融合	MindIntegration
+意识改变，配置空洞的表情。
+观察方法　村庄 Dungeon_Village4 的重度寄生时间线会附加此项。所以应区分先进入该分支和直接勾选意识改变。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　意识改变
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+表情设置　Face_Hollow。
+本级无额外的上述数值或插图配置。
+原场景与画廊的配置线索
+关卡事件写入　村庄 Dungeon_Village4 · Add / AddAbnormal。村庄 Dungeon_Village4_Go · Add / Start/Conditon。
+画廊预置　肥大化的异变体 · Dungeon_Village4_Go / Go4，预置 Lv1。肥大化的异变体 · Dungeon_Village4_Go / ChangeParasite，预置 Lv1。村子的神官 · Dungeon_Village4_Go / ParasitePregnant，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+909468724	不详之子的母体	母体	MotherBody
+不详之子的母体，属于独立的剧情状态 ID。
+观察方法　修道院 Monastery 的怀孕失败启动事件会写入本项。原剧情还检验其他条件。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　不详之子的母体
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+原场景与画廊的配置线索
+关卡事件写入　修道院 Monastery · Add / Main/Condition。教堂 Dungeon_Cathedral_Under3_1 · Add / Main/Condition。
+
+1681340722	粘液	粘液	Mucus
+基础粘液影响外观配置，游戏描述说明不妨碍动作。
+观察方法　观察 HUD 外观，与会妨碍行动的「满身粘液」比较。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　粘液
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+原场景与画廊的配置线索
+关卡事件写入　修道院 Monastery · Add / Main/Condition。修道院 Monastery · Add / abn。沼泽 Dungeon_Swamp2 · Add / HoldEnd。
+画廊预置　怀子水蛭 · Ga_LeechBaby_SwampEnd / Go_End1，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+926363747	满身粘液	粘液蛞蝓	MucusSlug
+蛞蝓的满身粘液会临时减速，带状态小窗。
+观察方法　在地面移动并等待自然清除。
+持续时间　游戏定时参数 2 秒。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　满身粘液
+行走倍率 1 → 0.5。起跳倍率 1 → 0.8。操作标记　跑步。体态　体液附着。观测末等级 Lv0。
+状态小窗　Wipe_MucusSound，动画时钟已推进。HUD 立绘图层已变。小窗片段 Mucus_Sound。未检出启用的图形组件。单凭实例名无法认定有画面。
+关联小窗 Wipe_MucusSound。
+动作、受击与延时复测
+Lv1 · 延长观察（3.51 秒）　约 2.02 秒读回 Lv0。
+关卡内的实际对照
+Dungeon_Sewage6 · 实际进入区域后，等级 0 → 0/1。
+下水道 Dungeon_Sewage10 · 　提交该游戏对象的原始伤害参数，HP 120 → 110，状态等级 0 → 0/1。
+原场景与画廊的配置线索
+攻击判定挂载　梦境 Dream_Slug_Villager · SlugBullet_M/Sender（概率字段 100%）。梦境 Dream_Slug_Villager · SlugBullet_Mucus/Sender（概率字段 100%）。下水道 Dungeon_Sewage10 · 粘液虫 · SlugBullet_M/Sender（概率字段 100%）。
+接触区域　下水道 Dungeon_Sewage6 · Character/SewageAbnormalArea (2)。下水道 Dungeon_Sewage6 · Character/SewageAbnormalArea (1)。下水道 Dungeon_Sewage6 · Character/SewageAbnormalArea。
+关卡事件写入　城镇 Town_Raid · Add / HoldStart_Mucus。道路 Road_1_0 · Add / HoldStart_Mucus。道路 Road_4_0 · Add / HoldStart_Mucus。
+画廊预置　触手人 · Ga_MeatTentacleMan / Hold_Loop，预置 Lv1。触手人 · Ga_MeatTentacleMan / Hold_End，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+943206711	异变	变异	Mutation
+异变有专用状态插图和 MP 容量设置。
+观察方法　先看状态小窗及 MP 上限。剧情是否开始独立观测。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　异变
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeMutation，实例已生成。
+MP 容量修正 +200。关联小窗 WipeMutation。
+动作、受击与延时复测
+Lv1 · 延长观察（1.22 秒）　MP 上限 130 → 330。
+原场景与画廊的配置线索
+关卡事件写入　教堂 Dungeon_Cathedral_Hall_Boss · Add / Condition。教堂 Dungeon_Cathedral_Hall_Elevator_Go · Add / Sequence/Condition。
+
+1630613811	寄生 1/5	寄生	Parasite
+寄生有六个实际等级。后期会更换动作，最后一级进入支配状态。
+观察方法　逐级比较插图、待机、移动和快速旅行设置。村庄的剧情条件另列。
+等级与条件　Lv4 和 Lv6 各有一个独立受伤动作组件。Lv4 起配置禁止快旅。村庄在进入场景时还会读取寄生等级。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　寄生 1/5
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeParasite1，实例已生成。
+关联小窗 WipeParasite1。
+Lv2　寄生 2/5
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeParasite2，动画时钟已推进。小窗片段 wipe_blink。
+关联小窗 WipeParasite2。
+Lv3　寄生 3/5
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeParasite3，动画时钟已推进。小窗片段 wipe_blink。
+关联小窗 WipeParasite3。
+Lv4　寄生 4/5
+行走倍率 1 → 0.5。操作标记　跑步、跳跃、攻击、被抓取、受击（无敌）。
+角色动作　受伤待机（Idle_Injured2）。状态小窗　WipeParasite4，动画时钟已推进。表情设置　Face_Shy3。小窗片段 wipe_blink。
+禁用快速旅行。关联小窗 WipeParasite4。
+Lv5　寄生 5/5
+行走倍率 1 → 0.5。操作标记　跑步、跳跃、攻击、被抓取、受击（无敌）。
+角色动作　受伤待机（Idle_Injured2）。状态小窗　WipeParasite5，动画时钟已推进。表情设置　Face_Hollow。小窗片段 wipe_blink。
+禁用快速旅行。关联小窗 WipeParasite5。
+Lv6　被寄生支配
+行走倍率 1 → 0.5。操作标记　跑步、蹲下、跳跃、攻击、被抓取、受击（无敌）。
+角色动作　村庄末期待机（Go_End_Village_Idle）。状态小窗　WipeParasite6，实例已生成。HUD 立绘图层已变。
+禁用快速旅行。关联小窗 WipeParasite6。
+动作、受击与延时复测
+Lv6 · 移动输入对照（1.82 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。动作 村庄末期待机（Go_End_Village_Idle）。
+关卡内的实际对照
+村庄 Dungeon_Village4 · 　设置 Lv4，单项条件 未通过 → 通过，整个条件组 未通过 → 通过。
+携带 Lv0 进入 Dungeon_Village4，进场后的等级 0。事件对象 InitialEvent。
+携带 Lv4 进入 Dungeon_Village4，进场后的等级 4。事件对象 SeriousEvent → SeriousEvent / Timeline。
+原场景与画廊的配置线索
+关卡事件写入　城镇 Town_Raid · Add / Go_End_Village_OnSet。道路 Road_1_0 · Add / Go_End_Village_OnSet。道路 Road_4_0 · Add / Go_End_Village_OnSet。
+关卡读取等级　村庄 Dungeon_Village2 · Event/EncountRoot（Lv = 0）。村庄 Dungeon_Village2 · 中年村民 · Character/EnemyVillagerMiddleMale（Lv > 0）。村庄 Dungeon_Village2 · Character/Box_Village2（Lv > 0）。村庄 Dungeon_Village3 · 中年村民 · Character/EnemyVillagerMiddleMale（Lv > 0）。
+画廊预置　寄生的治疗 · Monastery / MedicalParasite_Gacha，预置 Lv1。寄生的治疗 · Monastery / MedicalParasite_Failure，预置 Lv1。青年村民‧异变 · Dungeon_Village4_Go / Go1，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+892483891	寄生 ■/5	寄生 Lv13	ParasiteLv13
+独立变体，菜单只提供 Lv1。社区名中的「Lv13」不是可调等级。
+观察方法　修道院 Monastery 的寄生失败启动事件会挂上这个变体。它只有 Lv1，使用末期寄生的小窗资源。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　寄生 ■/5
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+状态小窗　WipeParasite6，实例已生成。
+关联小窗 WipeParasite6。
+原场景与画廊的配置线索
+关卡事件写入　修道院 Monastery · Add / Main/Condition。修道院 Monastery · Add / GameOver。村庄 Dungeon_Village_Boss_Go1 · Add / Default/Condition。
+
+1647457636	异形的阴茎	寄生（阴茎）	ParasitePennis
+游戏名为「异形的阴茎」，属于独立寄生变体。
+观察方法　同样可在修道院的寄生失败分支找到写入。本项没有普通寄生的六档可调等级。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　异形的阴茎
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+原场景与画廊的配置线索
+关卡事件写入　修道院 Monastery · Add / Main/Condition。修道院 Monastery · Add / GameOver。
+
+858940217	中毒	中毒	Poison
+普通中毒按间隔扣 HP，可自然解除。
+观察方法　关闭锁血，观察多个掉血间隔，与剧毒对照。
+等级与条件　普通模式每次伤害参数为 3，间隔为 1 秒，计时配置 10 秒。实际扣血次数以观测为准。
+持续时间　游戏定时参数 10 秒。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　中毒
+HP 120 → 114。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 延长观察（12.02 秒）　HP 120 → 93。约 10.02 秒读回 Lv0。
+关卡内的实际对照
+道路 Road_n1_3 · 　提交该游戏对象的原始伤害参数，HP 120 → 109，状态等级 0 → 0/1。
+原场景与画廊的配置线索
+攻击判定挂载　道路 Road_n1_3 · PoisonBullet/Sender_Poison（概率字段 100%）。道路 Road_n1_4 · PoisonBullet/Sender_Poison（概率字段 100%）。
+
+959721780	怀孕	怀孕	Pregnant
+普通怀孕会改变体态、立绘、状态小窗与魔力上限。
+观察方法　先看 MP 上限和状态插图。游戏描述中的施法反应须在施法时另测。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　怀孕
+体态　怀孕体态。怀孕判定转为真。当前 MP 130 → 100。
+状态小窗　WipeBaby，动画时钟已推进。HUD 立绘图层已变。小窗片段 Idle。
+MP 容量修正 -30。关联小窗 WipeBaby。
+动作、受击与延时复测
+Lv1 · 施放魔箭（5 秒）　MP 上限 130 → 100。当前 MP 130 → 95。动作 Magic_Arrow2。
+Lv1 · 移动输入对照（1.8 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。MP 上限 130 → 100。
+关卡内的实际对照
+城镇 Town · 　设置 Lv1，单项条件 未通过 → 通过，整个条件组 未通过 → 通过。
+原场景与画廊的配置线索
+关卡事件写入　道路 Road_2_1_GO · Add / PreganantEvents/Add pregnant abnormal 。修道院 Monastery · Add / Main/Condition。洞窟 Dungeon_Cave_Prison1 · Add / PreganantEvents/Add pregnant abnormal 。
+关卡读取等级　道路 Road_2_1_GO · Pregnant/PreganantEvents（Lv = 0，本组共 3 项）。城镇 Town · Sequence/Talk : Preganant Talk（Lv > 0，本组共 2 项）。城镇 Town · Sequence/Talk : Pregnant（Lv > 0）。洞窟 Dungeon_Cave_Prison1 · AfterGOEvent/PreganantEvents（Lv = 0，本组共 3 项）。
+画廊预置　亚人的牢房 · Dungeon_Cave_Prison1 / Go_Pregnant，预置 Lv1。村子的神官 · Dungeon_Village4_Go / ParasitePregnant，预置 Lv1。猪人 · Road_2_2_Livestock_go / GO3，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+1647863137	亚人的母体	亚人怀孕	Pregnant_Demi
+亚人怀孕变体，使用自己的状态插图，也配置 MP 上限变化。
+观察方法　洞窟 Dungeon_Cave_Go_Pregnant 的败北剧情会设置此变体。普通地图里可比较亚人专用插图和 MP 上限。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　亚人的母体
+体态　怀孕体态。怀孕判定转为真。当前 MP 130 → 100。
+状态小窗　WipeBaby_Demihuman，动画时钟已推进。HUD 立绘图层已变。小窗片段 Idle。
+MP 容量修正 -30。关联小窗 WipeBaby_Demihuman。
+动作、受击与延时复测
+Lv1 · 延长观察（1.2 秒）　MP 上限 130 → 100。
+原场景与画廊的配置线索
+关卡事件写入　洞窟 Dungeon_Cave_Go_Pregnant · Add / Main/Status。
+画廊预置　亚人的牢房 · Dungeon_Cave_Go_Pregnant / Go_Pregnant_End，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+862270521	目盲	沙盲	SandBlinded
+沙盲通过画面后处理影响视野，带有短时持续时间。
+观察方法　开启后立即观察画面边缘再等它恢复。可与基础「黑暗」对照。
+持续时间　游戏定时参数 5 秒。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　目盲
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 延长观察（6.5 秒）　画面暗角强度增量峰值 2。约 5.03 秒读回 Lv0。
+关卡内的实际对照
+城镇 Town_Raid · 　提交该游戏对象的原始伤害参数，HP 120 → 120，状态等级 0 → 0/1。
+原场景与画廊的配置线索
+攻击判定挂载　城镇 Town_Raid · 中型亚人（基类 · 持棍型） · Root/BlindedDamageSedner（概率字段 100%）。城镇 Town_Raid · 持斧亚人 · Root/BlindedDamageSedner（概率字段 100%）。洞窟 Dungeon_Cave1 · 投石亚人 · Root/BlindedDamageSedner（概率字段 100%）。
+
+808858210	精液累积	精液	Semen
+累积状态有体态、立绘和状态插图。游戏说明把加护情况列为后续怀孕条件。
+观察方法　有加护与丧失加护分别测试。一次没有怀孕不能推断概率为零。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　精液累积
+体态　体液附着。
+状态小窗　WipeSemen，动画时钟已推进。HUD 立绘图层已变。小窗片段 In。
+关联小窗 WipeSemen。
+动作、受击与延时复测
+Lv1 · 丧失加护后设置（3.02 秒）　怀孕判定 观察窗内未出现。
+原场景与画廊的配置线索
+关卡事件写入　城镇 Town_Raid · Add / Main/Condition。城镇 Town_Raid · Add / Semen_Condition。道路 Road_2_1 · Add / Semen。
+画廊预置　守墓人 · Road_2_1 / Failure，预置 Lv1。Road_0_n2 / Failure，预置 Lv1。Road_0_n3 / Failure，预置 Lv1。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+1664234806	粘液	精液·粘液	Semen_mucus
+粘液的另一种外观变体，与普通粘液同名。
+观察方法　用 ID 区分，比较体态标记、HUD 覆盖层和状态插图。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　粘液
+体态　体液附着。
+HUD 立绘图层已变。
+本级无额外的上述数值或插图配置。
+原场景与画廊的配置线索
+关卡事件写入　沼泽 Dungeon_Swamp2 · Add / SetUp/PlayerSetting。沼泽 Dungeon_Swamp5 · Add / SetUp/PlayerSetting。洞窟 Dungeon_Cave_Boss · Add / Start/Setup。
+
+842283320	迟钝	迟缓	Slow
+迟钝会在短时间内降低行走速度。
+观察方法　按住移动键或比较角色行走速度，等待自然解除。
+等级与条件　游戏配置时长 4 秒，移动与动画速度均设为半速。离开暂停菜单后时间才推进。
+持续时间　游戏定时参数 4 秒。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　迟钝
+行走倍率 1 → 0.5。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 延长观察（5.2 秒）　约 4.08 秒读回 Lv0。
+Lv1 · 移动输入对照（1.81 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。
+关卡内的实际对照
+教堂 Dungeon_Cathedral_Library2 · 　提交该游戏对象的原始伤害参数，HP 120 → 100，状态等级 0 → 0/1。
+原场景与画廊的配置线索
+攻击判定挂载　教堂 Dungeon_Cathedral_Library2 · 脑蜗牛（地面型） · Par_Spore/DamageSender（概率字段 100%）。教堂 Dungeon_Cathedral_Library3 · 脑蜗牛（地面型） · Par_Spore/DamageSender（概率字段 100%）。
+
+1698181682	蜘蛛苗床	蜘蛛卵囊	SpiderEggSac
+蜘蛛苗床的独立状态 ID。
+观察方法　蜘蛛 Boss 后续 Road_SpiderBoss_Continue 的 GachaFailure（挣脱失败）标签会写入。单开 ID 不会重现挣脱失败的整个过程。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　蜘蛛苗床
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+原场景与画廊的配置线索
+关卡事件写入　蜘蛛 Boss 区 Road_SpiderBoss_Continue · Add / GachaFailure。蜘蛛 Boss 区 Road_SpiderBoss_Go · Add / Main/Condition。
+
+892940601	蜘蛛网	蜘蛛网	SpiderWeb
+蜘蛛网有专用拘束动作。
+观察方法　角色着地时开启，观察拘束标记和实际动画。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　蜘蛛网
+进入拘束。
+角色动作　蛛网拘束（Hold_SpiderWeb）。同时出现的小窗　WipeDefilement1。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 延长观察（3.01 秒）　动作 蛛网拘束（Hold_SpiderWeb）。
+关卡内的实际对照
+道路 Road_n4_2 · 　提交该游戏对象的原始伤害参数，HP 120 → 110，状态等级 0 → 0/1。
+原场景与画廊的配置线索
+攻击判定挂载　道路 Road_n4_2 · 大蜘蛛 · Root/DamageSender（概率字段 100%）。蜘蛛 Boss 区 Road_SpiderBoss · 大蜘蛛 · Root/DamageSender（概率字段 100%）。蜘蛛 Boss 区 Road_SpiderBoss · Root/DamageSender（概率字段 100%）。
+
+825373751	胞子 1/4	孢子	Spore
+胞子有四档，先改变挣脱倍率，高等级再减速。
+观察方法　逐级对照挣脱倍率和移动。正常游戏计时可观察自然衰减。
+等级与条件　Lv2 起削弱挣脱。减速组件在本版可用等级中覆盖 Lv3–4。表内另列持续时间及消退后的读数。
+持续时间　游戏定时参数 10 秒。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　胞子 1/4
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+Lv2　胞子 2/4
+挣脱输入倍率 1 → 0.8。
+未见专属角色片段或状态小窗。
+挣脱系数 0.8。
+Lv3　胞子 3/4
+行走倍率 1 → 0.5。挣脱输入倍率 1 → 0.5。
+未见专属角色片段或状态小窗。
+挣脱系数 0.5。
+Lv4　胞子 4/4
+行走倍率 1 → 0.5。挣脱输入倍率 1 → 0.3。
+表情设置　Face_Shy3。
+挣脱系数 0.3。
+动作、受击与延时复测
+Lv3 · 延长观察（12 秒）　窗末 Lv2，未增加可辨识的角色动作。
+Lv4 · 移动输入对照（1.82 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。
+关卡内的实际对照
+道路 Road_5_n2_Go · 　提交该游戏对象的原始伤害参数，HP 0 → 0，状态等级 0 → 0。
+原场景与画廊的配置线索
+攻击判定挂载　道路 Road_5_n2_Go · 人形蘑菇 · Root/DamageSender（概率字段 100%）。道路 Road_5_n2_Go · Root/DamageSender（概率字段 100%）。道路 Road_5_n2 · 人形蘑菇 · Root/DamageSender（概率字段 100%）。
+
+926180454	石化诅咒1/3	石化	Stone
+石化诅咒先累积层数，达到阈值后才启动石化流程。
+观察方法　分别测地面等候和石化后受击。Lv1 图标出现不代表身体已经变成石头。
+等级与条件　原生组件的启动阈值是 Lv3。地面死亡等待配置为 5 秒。空中另有 0.5 秒暂停参数。地面等待、受击分列实测，空中时间仅来自配置。
+持续时间　没有正值自动解除计时。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　石化诅咒1/3
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+Lv2　石化诅咒2/3
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+Lv3　石化诅咒3/3
+操作标记　被抓取。
+角色动作　石化（Stone）。HUD 立绘图层已变。
+本级无额外的上述数值或插图配置。
+Lv4　石化
+操作标记　被抓取。
+角色动作　石化（Stone）。HUD 立绘图层已变。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv3 · 延长观察（7.01 秒）　HP 120 → 0。动作 石化（Stone） → Stone_End。约 5.01 秒出现 HP 归零。场景切换或暂不可操作，随后为 Town_Raid。
+Lv3 · 游戏受击流程（6.99 秒）　HP 120 → 0。当前 MP 130 → 130。动作 石化（Stone） → Stone_End。约 5.04 秒出现 HP 归零。场景切换或暂不可操作，随后为 Town_Raid。
+Lv2 · 延长观察（7 秒）　窗末 Lv2，未增加可辨识的角色动作。
+关卡内的实际对照
+教堂 Dungeon_Cathedral_ArtGallery2 · 　提交该游戏对象的原始伤害参数，HP 120 → 120，状态等级 0 → 0/1。
+原场景与画廊的配置线索
+攻击判定挂载　教堂 Dungeon_Cathedral_ArtGallery2 · StoneEye/DamageSender（概率字段 100%）。
+关卡事件写入　城镇 Town_Raid · Add / StoneBrokenGameOver。城镇 Town_Raid · Add / Stone。道路 Road_1_0 · Add / StoneBrokenGameOver。
+
+862074214	触手的卵团 1/2	触手卵	TentacleEgg
+触手卵团有两档，改变 MP 容量、体态和状态插图。
+观察方法　逐级看插图。与会启动结局动作的 TentacleEgg_GO 分开。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　触手的卵团 1/2
+体态　怀孕体态。怀孕判定转为真。当前 MP 130 → 115。
+状态小窗　WipeTentacleEgg，实例已生成。HUD 立绘图层已变。
+MP 容量修正 -15。关联小窗 WipeTentacleEgg。
+Lv2　触手的卵团 2/2
+体态　怀孕体态。怀孕判定转为真。当前 MP 130 → 115。
+状态小窗　WipeTentaclePregnant，动画时钟已推进。HUD 立绘图层已变。表情设置　Face_Shy3。小窗片段 Blink_Shine。
+MP 容量修正 -15。禁用快速旅行。沿用上一级立绘参数。关联小窗 WipeTentaclePregnant。
+动作、受击与延时复测
+Lv1 · 延长观察（1.2 秒）　MP 上限 130 → 115。
+Lv2 · 延长观察（1.21 秒）　MP 上限 130 → 115。
+关卡内的实际对照
+下水道 Dungeon_Sewage_Go · 　设置 Lv1，单项条件 通过 → 未通过，整个条件组 通过 → 未通过。
+原场景与画廊的配置线索
+关卡事件写入　下水道 Dungeon_Sewage_Go · Add / Main/AddTentacleEggCheckFirst。下水道 Dungeon_Sewage_Go · Add / Main/AddTentacleEggCheckSecond。下水道 Dungeon_Sewage_Go · Add / Egg_Injection。
+关卡读取等级　下水道 Dungeon_Sewage_Go · Main/AddTentacleEggCheckFirst（Lv = 0，本组共 2 项）。
+画廊预置　体内洞窟深处 · Dungeon_Sewage_Start / Hold，预置 Lv2。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+858927927	触手卵	触手卵	TentacleEgg_GO
+触手卵的结局变体。等级和持续时间共同决定会不会进入后续角色动画。
+观察方法　在安全地面使用独立测试档，等待动作完整运行。
+等级与条件　结局组件从 Lv2 启动，普通受伤段与终局动作名分别为 Damage2_WombTattoo 和 Egg_Born。Lv1 只有受伤型配置。间隔由 1 秒缩短至 0.3 秒，变化时间配置为 5 秒。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　触手卵
+行走倍率 1 → 0.5。操作标记　跑步、蹲下、跳跃、攻击、被抓取、受击（无敌）。当前 MP 130 → 120。
+角色动作　受伤待机（Idle_Injured2）。
+MP 容量修正 -10。
+Lv2　触手卵
+行走倍率 1 → 0.5。操作标记　跑步、蹲下、跳跃、攻击、被抓取、受击（无敌）。当前 MP 130 → 120。
+角色动作　腹部反复受击（Damage2_WombTattoo） → 受伤待机（Idle_Injured2）。
+MP 容量修正 -10。
+动作、受击与延时复测
+Lv1 · 延长观察（8.02 秒）　MP 上限 130 → 120。动作 受伤待机（Idle_Injured2）。
+Lv2 · 延长观察（16.01 秒）　MP 上限 130 → 120。动作 腹部反复受击（Damage2_WombTattoo） → 受伤待机（Idle_Injured2） → 产卵结局动作（Egg_Born）。约 5.07 秒出现 Egg_Born。
+Lv1 · 移动输入对照（1.8 秒）　对照输入峰值 0、开启后 0。位移 0 → 0。输入未在两段均获确认，不能据此认定能否移动。MP 上限 130 → 120。动作 受伤待机（Idle_Injured2）。
+原场景与画廊的配置线索
+关卡事件写入　下水道 Dungeon_Sewage_Egg · Add / Init/AddAbnormal。下水道 Dungeon_Sewage_Egg · Add / Main/Add Abnormal。
+画廊预置　触手的幼体 · Dungeon_Sewage_Egg / Egg，预置 Lv2。播放片段时会设置状态，单开状态不会因此自动选择该片段。
+
+962880824	花粉的幻觉	树木眩晕	TreeDisorientation
+花粉幻觉使用场景滤镜。方向反转组件标明只在困难模式启用。
+观察方法　树 Boss 的孢子判定会附加花粉幻觉。普通与困难难度的方向控制另作对照。滤镜仍取决于当前地图是否提供目标。
+等级与条件　画面效果按场景滤镜标签启用。反向移动组件带有困难模式限制，本次测试使用普通难度。
+持续时间　游戏定时参数 4 秒。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　花粉的幻觉
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 延长观察（6 秒）　滤镜控制权重最高 0，查到的目标滤镜 0 个。约 4.02 秒读回 Lv0。
+关卡内的实际对照
+幻梦树 Road_TreeBoss · 　提交该游戏对象的原始伤害参数，HP 120 → 110，状态等级 0 → 0/1。
+原场景与画廊的配置线索
+攻击判定挂载　幻梦树 Road_TreeBoss · 幻梦树藤鞭 · Par_Spore/DamageSender（概率字段 100%）。幻梦树 Road_TreeBoss · 幻梦树 · Par_Spore/DamageSender（概率字段 100%）。
+
+862335028	呕吐	呕吐	Vomiting
+呕吐会临时限制操作并使用专用动作。
+观察方法　角色着地时开启，观察动画播放和动作解锁时间。
+持续时间　游戏定时参数 10 秒。换场景移除配置已开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　呕吐
+行走倍率 1 → 0。操作标记　跑步、蹲下、跳跃、攻击、魔法、转向。
+角色动作　呕吐（Vomiting）。
+本级无额外的上述数值或插图配置。
+动作、受击与延时复测
+Lv1 · 延长观察（12 秒）　HP 120 → 1。动作 呕吐（Vomiting） → Idle_Injured。约 3.63 秒读回 Lv0。
+原场景与画廊的配置线索
+本轮扫描的区域、攻击、事件标签和画廊预设中未找到可明确归属的来源。代码内条件仍可能存在。
+
+1664246113	不详之子的奶娘	乳母	WetNurse
+不详之子的奶娘是单独的剧情状态。
+观察方法　教堂大厅电梯败北分支 Dungeon_Cathedral_Hall_Elevator_Go 的 GoSister 标签会写入奶娘状态。
+持续时间　没有正值自动解除计时。换场景移除配置未开启。
+独立演出　直接设置时未观察到独立剧情或画廊播放。
+Lv1　不详之子的奶娘
+等级生效。短窗内未见所测生命、魔力或操作参数变化。
+未见专属角色片段或状态小窗。
+本级无额外的上述数值或插图配置。
+原场景与画廊的配置线索
+关卡事件写入　教堂 Dungeon_Cathedral_Hall_Elevator_Go · Add / Condition。教堂 Dungeon_Cathedral_Hall_Boss_Go1 · Add / Condition。

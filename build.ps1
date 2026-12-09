@@ -89,7 +89,7 @@ foreach ($package in 'roslyn','loader') {
 $csc="$inputs\roslyn\tasks\net472\csc.exe"
 $refs=Get-ChildItem "$inputs\net6ref\ref\net6.0\*.dll","$inputs\loader\MelonLoader\net6\MelonLoader.dll","$inputs\loader\MelonLoader\net6\Il2CppInterop.Runtime.dll" | ForEach-Object {'/r:'+$_.FullName}
 $refs+=Get-Content shared/build-refs.sha256 | ForEach-Object { '/r:'+(Join-Path "$inputs\interop" $_.Split(' ')[0]) }
-& $csc /nologo /utf8output /noconfig /nostdlib /target:library /optimize+ /deterministic /out:obj\Sanctum.Status.dll /resource:shared\statuses.tsv,statuses.tsv $refs $feedbackResources shared\FeedbackSound.cs shared\StatusProtocol.cs plugin\StatusMod.cs plugin\SaveLoadObserver.cs plugin\GameOverlay.cs plugin\OverlayPause.cs plugin\OverlaySession.cs plugin\Arena.cs plugin\Arena.Combat.cs plugin\ArenaFighter.cs plugin\ArenaNativeMove.cs plugin\PlayerTravel.cs plugin\WorldMapTravel.cs plugin\PlayerActions.cs plugin\MagicArrowLead.cs
+& $csc /nologo /utf8output /noconfig /nostdlib /target:library /optimize+ /deterministic /out:obj\Sanctum.Status.dll /resource:shared\statuses.tsv,statuses.tsv /resource:shared\arena-species.tsv,arena-species.tsv $refs $feedbackResources shared\FeedbackSound.cs shared\StatusProtocol.cs plugin\StatusMod.cs plugin\SaveLoadObserver.cs plugin\GameOverlay.cs plugin\OverlayPause.cs plugin\OverlaySession.cs plugin\Arena.cs plugin\Arena.Catalog.cs plugin\Arena.Combat.cs plugin\ArenaFighter.cs plugin\ArenaNativeMove.cs plugin\PlayerTravel.cs plugin\WorldMapTravel.cs plugin\PlayerActions.cs plugin\MagicArrowLead.cs
 if($LASTEXITCODE){throw 'Game plugin compilation failed'}
 
 $lines = New-Object 'Collections.Generic.List[string]'
@@ -100,13 +100,13 @@ $embed=@(
     @('trainer.license','LICENSE','SanctumTrainer/licenses/Trainer-MIT.txt'),
     @('community.license','notices\AllAbnormalMod-LICENSE.txt','SanctumTrainer/licenses/AllAbnormalMod-MIT.txt')
 )
-$resources=@("/resource:$inputs\loader.zip,loader.zip","/resource:$inputs\runtime.zip,runtime.zip",'/resource:shared\statuses.tsv,statuses.tsv','/resource:obj\payload.tsv,payload.tsv')
+$resources=@("/resource:$inputs\loader.zip,loader.zip","/resource:$inputs\runtime.zip,runtime.zip",'/resource:shared\statuses.tsv,statuses.tsv','/resource:shared\status-guide.txt,status-guide.txt','/resource:obj\payload.tsv,payload.tsv')
 foreach($item in $embed){
     $digest=File-Digest $item[1]
     $lines.Add(('embedded',$item[0],$item[2],$digest -join [char]9))
     $resources+='/resource:'+$item[1]+','+$item[0]
 }
 [IO.File]::WriteAllLines((Join-Path $PSScriptRoot 'obj\payload.tsv'),$lines,(New-Object Text.UTF8Encoding($false)))
-& $csc /nologo /utf8output /target:winexe /optimize+ /deterministic /platform:x64 /win32icon:assets\icon.ico /out:release\SiNiSistar2_Trainer.exe /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.IO.Compression.dll $resources $feedbackResources shared\FeedbackSound.cs shared\StatusProtocol.cs src\SiNiSistar2Trainer.cs src\StatusInstaller.cs src\StatusPage.cs src\StatusPage.Layout.cs src\TrainerForm.Overlay.cs src\ArenaPage.cs src\TravelPage.cs src\FeedbackControls.cs
+& $csc /nologo /utf8output /target:winexe /optimize+ /deterministic /platform:x64 /win32icon:assets\icon.ico /out:release\SiNiSistar2_Trainer.exe /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.IO.Compression.dll $resources $feedbackResources shared\FeedbackSound.cs shared\StatusProtocol.cs src\SiNiSistar2Trainer.cs src\StatusInstaller.cs src\StatusPage.cs src\StatusPage.Layout.cs src\StatusFaq.cs src\TrainerForm.Overlay.cs src\ArenaPage.cs src\TravelPage.cs src\FeedbackControls.cs
 if($LASTEXITCODE){throw 'Trainer compilation failed'}
 Write-Host ("release\SiNiSistar2_Trainer.exe  SHA-256 " + (File-Digest 'release\SiNiSistar2_Trainer.exe'))

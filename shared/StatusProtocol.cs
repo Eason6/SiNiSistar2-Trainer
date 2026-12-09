@@ -137,3 +137,14 @@ namespace Sanctum.Status
         }
     }
 }
+
+namespace Sanctum.Status
+{
+    internal static class ArenaRules
+    {
+        internal const int PlayerId = -1;
+        internal const int Capacity = 16;
+        internal static bool Fits(int occupied, int count) => count > 0 && count <= Capacity - occupied;
+        internal static float Offset(int index, int count) => (index - (count - 1) / 2f) * .82f;
+    }
+}

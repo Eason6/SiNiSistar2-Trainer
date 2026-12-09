@@ -11,13 +11,11 @@ namespace SiNiSistar2Trainer
     internal sealed class TravelPage : UserControl
     {
         readonly Func<string> directory;
-        readonly NumericUpDown speed = Multiplier(), height = Multiplier();
-        readonly CheckBox map = new FeedbackCheckBox { Text = "启用原版地图点选传送", AutoSize = true };
-        readonly CheckBox flight = Option("飞行"), repeat = Option("连续攻击（无后摇）"),
-            aim = Option("自动瞄准"), attack = Option("自动攻击"), lead = Option("自动预瞄");
-        readonly Button apply = new FeedbackButton { Text = "应用设置", AutoSize = true };
-        readonly Button restore = new FeedbackButton { Text = "还原两个倍率", AutoSize = true };
-        readonly Label state = new Label { AutoSize = true }, note = new Label { AutoSize = true };
+        readonly GothicStepper speed, height;
+        readonly GothicSwitch map, flight, repeat, aim, attack, lead;
+        readonly GothicButton apply, restore;
+        readonly Label state = new Label(), note = new Label();
+        readonly float scale;
         readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer { Interval = 900 };
         readonly SemaphoreSlim gate = new SemaphoreSlim(1);
         TravelFields dirty;
@@ -32,33 +30,45 @@ namespace SiNiSistar2Trainer
             Dock = DockStyle.Fill;
             BackColor = Theme.BgAbyss;
             ForeColor = Theme.TextPrimary;
+            AutoScaleMode = AutoScaleMode.None;
             AutoScroll = true;
-            var panel = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Padding = new Padding(16) };
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            Controls.Add(panel);
-            state.ForeColor = Theme.VioletSoft;
-            AddRow(panel, 0, state);
-            panel.Controls.Add(Caption("移动速度（倍）"), 0, 1); panel.Controls.Add(speed, 1, 1);
-            panel.Controls.Add(Caption("跳跃高度（倍）"), 0, 2); panel.Controls.Add(height, 1, 2);
-            AddRow(panel, 3, map);
-            AddRow(panel, 4, Caption("打开游戏原版地图，左键点击道路中段或地点图标即可传送。"));
-            var buttons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = true };
-            foreach (var btn in new[] { apply, restore })
-            {
-                btn.FlatStyle = FlatStyle.Flat; btn.BackColor = Theme.CardHeaderBg;
-                btn.FlatAppearance.BorderColor = Theme.BorderBright; buttons.Controls.Add(btn);
-            }
-            panel.Controls.Add(flight, 0, 5); panel.Controls.Add(repeat, 1, 5);
-            panel.Controls.Add(aim, 0, 6); panel.Controls.Add(attack, 1, 6);
-            panel.Controls.Add(lead, 0, 7);
-            panel.Controls.Add(Caption("魔箭提前瞄准移动中的敌人"), 1, 7);
-            AddRow(panel, 8, Caption("飞行用方向键或摇杆升降；连续攻击可按住普攻。"));
-            AddRow(panel, 9, Caption("自动攻击近身挥击，远处释放已学会的魔箭。"));
-            AddRow(panel, 10, buttons);
+            using (var g = CreateGraphics()) scale = Math.Max(1f, g.DpiX / 96f);
+            var layout = new TableLayoutPanel {
+                Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1, Padding = new Padding(Px(14), Px(9), Px(14), Px(8)), Margin = Padding.Empty
+            };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            Controls.Add(layout);
+            state.BackColor = Theme.CardHeaderBg;
+            state.ForeColor = Theme.GoldAntique;
+            state.TextAlign = ContentAlignment.MiddleLeft;
+            state.Padding = new Padding(Px(12), 0, Px(10), 0);
+            state.AccessibleName = "游戏连接状态";
+            AddSection(layout, state, 37);
+
+            var rates = Card(layout, "移动参数", 119);
+            speed = AddRate(rates, "移动速度（倍）", 40);
+            height = AddRate(rates, "跳跃高度（倍）", 77);
+            var movement = Card(layout, "地图与飞行", 146);
+            map = AddOption(movement, "地图点选传送", "在原版地图上左键点击道路中段或地点图标即可传送。", 36);
+            flight = AddOption(movement, "飞行", "用方向键或摇杆升降，松开后悬停。", 89);
+            var combat = Card(layout, "战斗辅助", 252);
+            repeat = AddOption(combat, "连续攻击（无后摇）", "按住普攻可连续出招。", 36);
+            aim = AddOption(combat, "自动瞄准", "辅助角色朝向敌人，并修正魔箭的初始方向。", 89);
+            attack = AddOption(combat, "自动攻击", "近身挥击，远处施放已学会且魔力足够的魔箭。", 142);
+            lead = AddOption(combat, "魔箭自动预瞄", "根据敌人的移动提前瞄准，可独立开启。", 195);
+
+            var buttons = new FlowLayoutPanel { WrapContents = false, Padding = Padding.Empty };
+            apply = ActionButton("应用设置", true);
+            restore = ActionButton("还原两个倍率", false);
+            buttons.Controls.AddRange(new Control[] { apply, restore });
+            AddSection(layout, buttons, 37);
             note.ForeColor = Theme.TextSecondary;
-            AddRow(panel, 11, note);
+            note.AutoSize = true;
+            note.MinimumSize = new Size(0, Px(22));
+            note.Margin = new Padding(Px(3), 0, Px(3), 0);
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.Controls.Add(note, 0, layout.RowStyles.Count - 1);
             speed.Tag = TravelFields.Speed; height.Tag = TravelFields.Height; map.Tag = TravelFields.Map;
             flight.Tag = TravelFields.Flight; repeat.Tag = TravelFields.Repeat;
             aim.Tag = TravelFields.Aim; attack.Tag = TravelFields.Attack; lead.Tag = TravelFields.Lead;
@@ -77,26 +87,57 @@ namespace SiNiSistar2Trainer
             Waiting("等待游戏插件");
         }
 
-        static Label Caption(string text)
+        int Px(int value) => (int)Math.Round(value * scale);
+
+        void AddSection(TableLayoutPanel layout, Control control, int h)
         {
-            return new Label { AutoSize = true, Text = text, Anchor = AnchorStyles.Left };
+            control.Dock = DockStyle.Fill;
+            control.Margin = new Padding(0, 0, 0, Px(8));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, Px(h) + control.Margin.Vertical));
+            layout.Controls.Add(control, 0, layout.RowStyles.Count - 1);
         }
-        static CheckBox Option(string text) { return new FeedbackCheckBox { Text = text, AutoSize = true }; }
+
+        Panel Card(TableLayoutPanel layout, string title, int h)
+        {
+            var card = Theme.CreateCard(title, "", 540, h, Px);
+            AddSection(layout, card, h);
+            return card;
+        }
+
+        GothicStepper AddRate(Panel card, string title, int y)
+        {
+            var label = new Label { Text = title, ForeColor = Theme.TextSecondary, AutoSize = true,
+                Location = new Point(Px(15), Px(y + 4)) };
+            var stepper = new GothicStepper(card.Width - Px(140), Px(y), Px(124), Px(28), .25m, 5m, 1m, 2, .25m, scale);
+            stepper.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            stepper.AccessibleName = title;
+            card.Controls.AddRange(new Control[] { label, stepper });
+            return stepper;
+        }
+
+        GothicSwitch AddOption(Panel card, string title, string help, int y)
+        {
+            var toggle = new GothicSwitch(title, Theme.VioletMain, card.Width - Px(30), Px(23)) {
+                Location = new Point(Px(15), Px(y)), Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right
+            };
+            var caption = new Label { Text = help, ForeColor = Theme.TextSecondary,
+                Location = new Point(Px(15), Px(y + 24)), Size = new Size(card.Width - Px(30), Px(27)),
+                Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right };
+            card.Controls.AddRange(new Control[] { toggle, caption });
+            return toggle;
+        }
+
+        GothicButton ActionButton(string text, bool primary)
+        {
+            return new GothicButton(text, primary ? Theme.VioletDark : Theme.BtnStone,
+                Theme.BtnStoneHover, primary ? Theme.VioletMain : Theme.BorderSubtle,
+                Theme.TextPrimary, Px(primary ? 100 : 122), Px(30)) { Margin = new Padding(0, 0, Px(8), 0) };
+        }
+
         Assist SelectedModes()
         {
             return (flight.Checked ? Assist.Flight : 0) | (repeat.Checked ? Assist.Repeat : 0) |
                    (aim.Checked ? Assist.Aim : 0) | (attack.Checked ? Assist.Attack : 0) | (lead.Checked ? Assist.Lead : 0);
-        }
-        static void AddRow(TableLayoutPanel panel, int row, Control control)
-        {
-            control.Margin = new Padding(3, 8, 3, 8);
-            panel.Controls.Add(control, 0, row);
-            panel.SetColumnSpan(control, 2);
-        }
-        static NumericUpDown Multiplier()
-        {
-            return new FeedbackStepper { Minimum = .25m, Maximum = 5, Increment = .25m, Value = 1,
-                DecimalPlaces = 2, Width = 100, BackColor = Theme.InputBg, ForeColor = Theme.TextPrimary };
         }
         void Edited(object sender, EventArgs e)
         {
@@ -105,7 +146,7 @@ namespace SiNiSistar2Trainer
             bool changed = sender == speed ? speed.Value != liveSpeed :
                 sender == height ? height.Value != liveHeight :
                 sender == map ? map.Checked != liveMap :
-                ((CheckBox)sender).Checked != ((liveModes & field.ToAssists()) != 0);
+                ((GothicSwitch)sender).Checked != ((liveModes & field.ToAssists()) != 0);
             if (changed) dirty |= field;
             else dirty &= ~field;
         }
@@ -116,7 +157,7 @@ namespace SiNiSistar2Trainer
         }
         void Waiting(string message)
         {
-            state.Text = message; session = null; dirty = TravelFields.None; EnableControls(false);
+            state.ForeColor = Theme.GoldAntique; state.Text = message; session = null; dirty = TravelFields.None; EnableControls(false);
         }
         async Task Send(bool write, bool resetRates = false)
         {
@@ -146,8 +187,10 @@ namespace SiNiSistar2Trainer
                     Waiting(response.Length >= 2 && response[1] == "WAIT" ? "等待进入存档" : "请退出游戏，在「异常状态」页初始化新版插件");
                     note.Text = ""; return;
                 }
-                if ((write && response[2] == "OK") || session != response[3]) dirty = TravelFields.None;
+                bool newSession = session != response[3];
+                if ((write && response[2] == "OK") || newSession) dirty = TravelFields.None;
                 session = response[3];
+                state.ForeColor = Theme.VioletSoft;
                 state.Text = "当前场景  ·  " + Protocol.Dec(response[4]);
                 liveSpeed = decimal.Parse(response[5], CultureInfo.InvariantCulture);
                 liveHeight = decimal.Parse(response[6], CultureInfo.InvariantCulture);
@@ -156,8 +199,8 @@ namespace SiNiSistar2Trainer
                 updating = true;
                 try
                 {
-                    if ((dirty & TravelFields.Speed) == 0) speed.Value = liveSpeed;
-                    if ((dirty & TravelFields.Height) == 0) height.Value = liveHeight;
+                    if ((dirty & TravelFields.Speed) == 0 && (newSession || write || !speed.IsEditing)) speed.Value = liveSpeed;
+                    if ((dirty & TravelFields.Height) == 0 && (newSession || write || !height.IsEditing)) height.Value = liveHeight;
                     if ((dirty & TravelFields.Map) == 0) map.Checked = liveMap;
                     foreach (var option in new[] { flight, repeat, aim, attack, lead })
                     {

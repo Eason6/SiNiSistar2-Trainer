@@ -17,8 +17,8 @@ using Sanctum.Status;
 [assembly: AssemblyTitle("SiNiSistar 2 Sanctum Trainer")]
 [assembly: AssemblyDescription("Universal IL2CPP Auto-Adapting Trainer for SiNiSistar 2")]
 [assembly: AssemblyProduct("SiNiSistar 2 Sanctum Trainer")]
-[assembly: AssemblyVersion("2.6.2.0")]
-[assembly: AssemblyFileVersion("2.6.2.0")]
+[assembly: AssemblyVersion("2.7.1.0")]
+[assembly: AssemblyFileVersion("2.7.1.0")]
 
 namespace SiNiSistar2Trainer
 {
@@ -1627,6 +1627,68 @@ namespace SiNiSistar2Trainer
         public static readonly Color BtnStone      = Color.FromArgb(36, 31, 50);
         public static readonly Color BtnStoneHover = Color.FromArgb(50, 43, 68);
 
+        internal static Panel CreateCard(string title, string subtitle, int w, int h, Func<int, int> S)
+        {
+            Panel card = new Panel
+            {
+                Size = new Size(S(w), S(h)),
+                BackColor = Theme.CardBg
+            };
+            int hdrH = S(30);
+            card.Paint += delegate(object s, PaintEventArgs e)
+            {
+                Graphics g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                // Subtle top header strip
+                using (SolidBrush hbr = new SolidBrush(Theme.CardHeaderBg))
+                    g.FillRectangle(hbr, 1, 1, card.Width - 2, hdrH);
+                // Divider under header
+                using (Pen div = new Pen(Theme.BorderSubtle, 1))
+                    g.DrawLine(div, 1, hdrH, card.Width - 2, hdrH);
+                // Outer stone frame
+                using (Pen border = new Pen(Theme.BorderSubtle, 1))
+                    g.DrawRectangle(border, 0, 0, card.Width - 1, card.Height - 1);
+                // Delicate gothic corner diamond ornament (top-left)
+                int dx = S(13), dy = hdrH / 2, dr = Math.Max(3, S(4));
+                Point[] dm = new Point[] { new Point(dx, dy - dr), new Point(dx + dr, dy), new Point(dx, dy + dr), new Point(dx - dr, dy) };
+                using (SolidBrush dbr = new SolidBrush(Theme.CrimsonMain))
+                    g.FillPolygon(dbr, dm);
+                // Subtle violet hairline accent on top center
+                using (Pen accent = new Pen(Color.FromArgb(95, Theme.VioletMain), 1))
+                    g.DrawLine(accent, S(12), 0, S(130), 0);
+            };
+
+            Label lblTitle = new Label
+            {
+                Text = title,
+                Location = new Point(S(24), S(6)),
+                AutoSize = true,
+                BackColor = Theme.CardHeaderBg,
+                ForeColor = Theme.TextPrimary,
+                Font = new Font("Microsoft YaHei UI", 9.0f, FontStyle.Bold)
+            };
+            card.Controls.Add(lblTitle);
+
+            if (!string.IsNullOrEmpty(subtitle))
+            {
+                Label lblSub = new Label
+                {
+                    Text = subtitle,
+                    UseMnemonic = false,
+                    Location = new Point(S(w - 250), S(7)),
+                    Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                    Size = new Size(S(236), S(18)),
+                    TextAlign = ContentAlignment.MiddleRight,
+                    BackColor = Theme.CardHeaderBg,
+                    ForeColor = Theme.TextMuted,
+                    Font = new Font("Microsoft YaHei UI", 8.0f)
+                };
+                card.Controls.Add(lblSub);
+            }
+
+            return card;
+        }
+
         public static GraphicsPath RoundedRect(Rectangle r, int radius)
         {
             int d = radius * 2;
@@ -1656,9 +1718,16 @@ namespace SiNiSistar2Trainer
         private bool _hover;
         private bool _down;
 
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.KeyCode == Keys.Space || e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; OnClick(EventArgs.Empty); }
+        }
+
         public GothicButton(string text, Color fill, Color hover, Color border, Color textColor, int w, int h)
         {
-            Text = text;
+            Text = AccessibleName = text;
+            AccessibleRole = AccessibleRole.PushButton;
             FillNormal = fill;
             FillHover = hover;
             BorderNormal = border;
@@ -1693,8 +1762,9 @@ namespace SiNiSistar2Trainer
                 g.DrawPath(pen, path);
             }
 
-            TextRenderer.DrawText(g, Text, Font, ClientRectangle, Enabled ? ForeColor : Theme.TextMuted,
+            TextRenderer.DrawText(g, Text, Font, ClientRectangle, Enabled ? ForeColor : Theme.TextSecondary,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            if (Focused && ShowFocusCues) ControlPaint.DrawFocusRectangle(g, Rectangle.Inflate(ClientRectangle, -3, -3), Theme.TextPrimary, fill);
         }
     }
 
@@ -1720,7 +1790,8 @@ namespace SiNiSistar2Trainer
 
         public GothicSwitch(string label, Color activeColor, int w, int h)
         {
-            LabelText = label;
+            LabelText = AccessibleName = label;
+            AccessibleRole = AccessibleRole.CheckButton;
             ActiveColor = activeColor;
             Size = new Size(w, h);
             Cursor = Cursors.Hand;
@@ -1739,6 +1810,11 @@ namespace SiNiSistar2Trainer
             Checked = next;
         }
         protected override void OnClick(EventArgs e) { ToggleFromInput(); base.OnClick(e); }
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.KeyCode == Keys.Space) { e.SuppressKeyPress = true; OnClick(EventArgs.Empty); }
+        }
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -1750,7 +1826,7 @@ namespace SiNiSistar2Trainer
             int trackY = (Height - trackH) / 2;
             Rectangle trackRect = new Rectangle(0, trackY, trackW, trackH);
 
-            Color trackFill = _checked ? ActiveColor : (_hover ? Color.FromArgb(44, 38, 60) : Color.FromArgb(30, 26, 42));
+            Color trackFill = !Enabled ? (_checked ? Theme.VioletDark : Theme.InputBg) : _checked ? ActiveColor : (_hover ? Color.FromArgb(44, 38, 60) : Color.FromArgb(30, 26, 42));
             Color trackBorder = _checked ? ControlPaint.Light(ActiveColor, 0.2f) : (_hover ? Theme.BorderBright : Theme.BorderSubtle);
 
             using (GraphicsPath path = Theme.RoundedRect(trackRect, trackH / 2))
@@ -1771,8 +1847,9 @@ namespace SiNiSistar2Trainer
             }
 
             Rectangle txtRect = new Rectangle(trackW + 8, 0, Width - trackW - 8, Height);
-            Color tc = _checked ? Theme.TextPrimary : (_hover ? Theme.TextPrimary : Theme.TextSecondary);
+            Color tc = !Enabled ? Theme.TextSecondary : _checked ? Theme.TextPrimary : (_hover ? Theme.TextPrimary : Theme.TextSecondary);
             TextRenderer.DrawText(g, LabelText, Font, txtRect, tc, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            if (Focused && ShowFocusCues) ControlPaint.DrawFocusRectangle(g, txtRect, tc, Theme.CardBg);
         }
     }
 
@@ -1788,6 +1865,7 @@ namespace SiNiSistar2Trainer
         private decimal _value;
 
         public event EventHandler ValueCommitted;
+        public event EventHandler ValueChanged;
 
         public decimal Value
         {
@@ -1795,9 +1873,11 @@ namespace SiNiSistar2Trainer
             set
             {
                 decimal clamped = Math.Max(_min, Math.Min(_max, value));
+                decimal previous = _value;
                 _value = Math.Round(clamped, _decimals);
                 string txt = _decimals > 0 ? _value.ToString("0." + new string('0', _decimals), CultureInfo.InvariantCulture) : ((int)_value).ToString();
                 if (_tb.Text != txt) _tb.Text = txt;
+                if (previous != _value) ValueChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 
@@ -1856,6 +1936,13 @@ namespace SiNiSistar2Trainer
             Value = initVal;
         }
 
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            base.OnEnabledChanged(e);
+            if (_tb != null) _tb.Visible = Enabled;
+            Invalidate();
+        }
+
         private void ParseText()
         {
             decimal parsed;
@@ -1868,6 +1955,8 @@ namespace SiNiSistar2Trainer
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
+            if (!Enabled) TextRenderer.DrawText(e.Graphics, _tb.Text, _tb.Font, ClientRectangle, Theme.TextSecondary,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
             using (Pen pen = new Pen(_tb.Focused ? Theme.VioletMain : Theme.BorderSubtle, 1))
                 e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
         }
@@ -2147,63 +2236,8 @@ namespace SiNiSistar2Trainer
 
         private Panel MakeGothicCard(string title, string subtitle, int x, int y, int w, int h)
         {
-            Panel card = new Panel
-            {
-                Location = new Point(S(x), S(y)),
-                Size = new Size(S(w), S(h)),
-                BackColor = Theme.CardBg
-            };
-            int hdrH = S(30);
-            card.Paint += delegate(object s, PaintEventArgs e)
-            {
-                Graphics g = e.Graphics;
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                // Subtle top header strip
-                using (SolidBrush hbr = new SolidBrush(Theme.CardHeaderBg))
-                    g.FillRectangle(hbr, 1, 1, card.Width - 2, hdrH);
-                // Divider under header
-                using (Pen div = new Pen(Theme.BorderSubtle, 1))
-                    g.DrawLine(div, 1, hdrH, card.Width - 2, hdrH);
-                // Outer stone frame
-                using (Pen border = new Pen(Theme.BorderSubtle, 1))
-                    g.DrawRectangle(border, 0, 0, card.Width - 1, card.Height - 1);
-                // Delicate gothic corner diamond ornament (top-left)
-                int dx = S(13), dy = hdrH / 2, dr = Math.Max(3, S(4));
-                Point[] dm = new Point[] { new Point(dx, dy - dr), new Point(dx + dr, dy), new Point(dx, dy + dr), new Point(dx - dr, dy) };
-                using (SolidBrush dbr = new SolidBrush(Theme.CrimsonMain))
-                    g.FillPolygon(dbr, dm);
-                // Subtle violet hairline accent on top center
-                using (Pen accent = new Pen(Color.FromArgb(95, Theme.VioletMain), 1))
-                    g.DrawLine(accent, S(12), 0, S(130), 0);
-            };
-
-            Label lblTitle = new Label
-            {
-                Text = title,
-                Location = new Point(S(24), S(6)),
-                AutoSize = true,
-                BackColor = Theme.CardHeaderBg,
-                ForeColor = Theme.TextPrimary,
-                Font = new Font("Microsoft YaHei UI", 9.0f, FontStyle.Bold)
-            };
-            card.Controls.Add(lblTitle);
-
-            if (!string.IsNullOrEmpty(subtitle))
-            {
-                Label lblSub = new Label
-                {
-                    Text = subtitle,
-                    UseMnemonic = false,
-                    Location = new Point(S(w - 250), S(7)),
-                    Size = new Size(S(236), S(18)),
-                    TextAlign = ContentAlignment.MiddleRight,
-                    BackColor = Theme.CardHeaderBg,
-                    ForeColor = Theme.TextMuted,
-                    Font = new Font("Microsoft YaHei UI", 8.0f)
-                };
-                card.Controls.Add(lblSub);
-            }
-
+            var card = Theme.CreateCard(title, subtitle, w, h, S);
+            card.Location = new Point(S(x), S(y));
             Controls.Add(card);
             return card;
         }

@@ -1,4 +1,4 @@
-Sanctum Status 2.6.2
+Sanctum Status 2.7.0
 SiNiSistar 2 Sanctum Trainer / MIT (licenses/Trainer-MIT.txt)
 Status IDs, names, risk classifications and game rules adapted from AllAbnormalMod 1.0.32 / MIT (licenses/AllAbnormalMod-MIT.txt)
 https://github.com/1579486875/SiNiSistar2-AllAbnormalMod/tree/54dd692668aa1190a03e8278f076b48bec368a9f

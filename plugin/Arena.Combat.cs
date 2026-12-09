@@ -17,15 +17,19 @@ namespace Sanctum.Game
             {
                 if (u.Target == 0)
                     continue;
-                var foe = Units.Find(f => f.Id == u.Target);
-                if (foe == null || u.Root == null || foe.Root == null)
-                {
-                    u.Stop();
-                    continue;
-                }
-
                 try
                 {
+                    if (u.Target == Sanctum.Status.ArenaRules.PlayerId)
+                    {
+                        TickPlayer(u, clock, dt);
+                        continue;
+                    }
+                    var foe = Units.Find(f => f.Id == u.Target);
+                    if (foe == null || u.Root == null || foe.Root == null)
+                    {
+                        u.Stop();
+                        continue;
+                    }
                     u.Tick(foe, clock, dt);
                 }
                 catch (Exception ex)
