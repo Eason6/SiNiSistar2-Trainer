@@ -15,11 +15,12 @@ namespace SiNiSistar2Trainer
             internal int Id, HP, Max, Target, Hits;
             internal string Name, Source = "", Issue = "", Move = "", Mode = "", Action = "";
             internal bool Native;
+            internal bool Player => Id == ArenaRules.PlayerId;
             internal string Label
             {
                 get
                 {
-                    return Source.Length > 0 ? Name + "  ·  " + Source : (Name + "  #" + Id);
+                    return Player ? "主角" : Source.Length > 0 ? Name + "  ·  " + Source : (Name + "  #" + Id);
                 }
             }
 
@@ -29,6 +30,9 @@ namespace SiNiSistar2Trainer
             }
         }
 
+        readonly TextBox speciesFilter = new TextBox();
+        readonly NumericUpDown quantity = new NumericUpDown();
+        List<Choice> catalog = new List<Choice>();
         readonly Func<string> root;
         readonly ComboBox template = new ComboBox(), first = new ComboBox(), second = new ComboBox(), mode = new ComboBox();
         readonly Label scene = new Label(), message = new Label(), hint = new Label();
@@ -117,12 +121,29 @@ namespace SiNiSistar2Trainer
             Combo(mode, "对战模式");
             template.AutoCompleteSource = AutoCompleteSource.ListItems;
             template.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
-            layout.Controls.Add(Field("怪物模板", template), 0, 1);
-            var spawn = Line(138, 82, -1);
-            ButtonStyle(place, "在场景点选召唤", true);
+            var pick = Line(40, 105, 42, -1);
+            speciesFilter.AccessibleName = "搜索物种";
+            speciesFilter.Dock = DockStyle.Fill;
+            speciesFilter.BackColor = Theme.InputBg;
+            speciesFilter.ForeColor = Theme.TextPrimary;
+            pick.Controls.Add(Caption("搜索"), 0, 0);
+            pick.Controls.Add(speciesFilter, 1, 0);
+            pick.Controls.Add(Caption("物种"), 2, 0);
+            pick.Controls.Add(template, 3, 0);
+            layout.Controls.Add(pick, 0, 1);
+            speciesFilter.TextChanged += (sender, args) => { FilterSpecies(); EnableActions(); };
+            var spawn = Line(40, 62, 138, 82, -1);
+            quantity.Minimum = quantity.Value = 1;
+            quantity.Maximum = ArenaRules.Capacity;
+            quantity.AccessibleName = "放置数量";
+            quantity.Dock = DockStyle.Fill;
+            quantity.ValueChanged += (sender, args) => EnableActions();
+            spawn.Controls.Add(Caption("数量"), 0, 0);
+            spawn.Controls.Add(quantity, 1, 0);
+            ButtonStyle(place, "在场景点选放置", true);
             ButtonStyle(cancel, "取消选点", false);
-            spawn.Controls.Add(place, 0, 0);
-            spawn.Controls.Add(cancel, 1, 0);
+            spawn.Controls.Add(place, 2, 0);
+            spawn.Controls.Add(cancel, 3, 0);
             layout.Controls.Add(spawn, 0, 2);
             roster.Dock = DockStyle.Fill;
             roster.ReadOnly = true;
@@ -208,7 +229,7 @@ namespace SiNiSistar2Trainer
             {
                 var item = template.SelectedItem as Choice;
                 if (item != null)
-                    Exchange("ARM\t" + session + "\t" + item.Id);
+                    Exchange("ARM\t" + session + "\t" + item.Id + (quantity.Value == 1 ? "" : "\t" + (int)quantity.Value));
             };
             cancel.Click += (s, e) => Exchange("CANCEL\t" + session);
             wait.Click += (s, e) => Order("WAIT");
@@ -308,6 +329,7 @@ namespace SiNiSistar2Trainer
 
         void SetWaiting(string why)
         {
+            catalog.Clear();
             ready = false;
             armed = false;
             session = "";
@@ -331,19 +353,21 @@ namespace SiNiSistar2Trainer
             if (closing || Disposing || IsDisposed)
                 return;
             var a = actors.Find(u => u.Id == (first.SelectedItem as Choice)?.Id);
-            var b = actors.Find(u => u.Id == (second.SelectedItem as Choice)?.Id);
+            var selected = second.SelectedItem as Choice;
+            var b = selected != null && selected.Player ? selected : actors.Find(u => u.Id == selected?.Id);
             var t = template.SelectedItem as Choice;
             bool valid = ready && !busy;
             bool pair = valid && a != null && b != null && a.Id != b.Id && a.HP > 0 && b.HP > 0;
             bool native = mode.SelectedIndex == 0;
-            place.Enabled = valid && t != null && t.Issue.Length == 0;
+            place.Enabled = valid && !armed && t != null && t.Issue.Length == 0 && ArenaRules.Fits(actors.Count, (int)quantity.Value);
             cancel.Enabled = valid && armed;
             wait.Enabled = remove.Enabled = valid && a != null;
             attack.Enabled = pair && (!native || a.Native);
-            duel.Enabled = attack.Enabled && (!native || b.Native);
+            duel.Enabled = attack.Enabled && !b.Player && (!native || b.Native);
             hint.Text = native ? (a == null ? "选择攻击方，查看原生招式" : a.Name + " · " + a.Move) : "独立追击和攻击间隔，伤害交由游戏结算";
             if (t != null && t.Issue.Length > 0)
                 hint.Text = t.Issue;
+            else if (ready && !ArenaRules.Fits(actors.Count, (int)quantity.Value)) hint.Text = "场内剩余 " + (ArenaRules.Capacity - actors.Count) + " 个位置，请调整数量";
         }
 
         void Order(string action)
@@ -355,9 +379,15 @@ namespace SiNiSistar2Trainer
             Exchange(string.Join("\t", "ORDER", session, a.Id, b == null ? 0 : b.Id, action, mode.SelectedIndex == 0 ? "N" : "C"));
         }
 
+        void FilterSpecies()
+        {
+            string term = speciesFilter.Text.Trim();
+            Choices(template, catalog.Where(t => t.Name.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0).ToList(), 0);
+        }
+
         static void Choices(ComboBox box, List<Choice> values, int fallback)
         {
-            int id = box.SelectedItem is Choice old ? old.Id : -1;
+            int id = box.SelectedItem is Choice old ? old.Id : int.MinValue;
             if (box.Items.Count == values.Count && values.Select((v, i) => ((Choice)box.Items[i]).Id == v.Id && ((Choice)box.Items[i]).Label == v.Label && ((Choice)box.Items[i]).Issue == v.Issue).All(ok => ok))
                 return;
             box.BeginUpdate();
@@ -530,9 +560,12 @@ namespace SiNiSistar2Trainer
             rebuilding = true;
             try
             {
-                Choices(template, types, 0);
+                catalog = types;
+                FilterSpecies();
                 Choices(first, rosterData, 0);
-                Choices(second, rosterData, 1);
+                var opponents = new List<Choice>(rosterData);
+                opponents.Add(new Choice { Id = ArenaRules.PlayerId, Name = "主角", HP = 1 });
+                Choices(second, opponents, 1);
                 actors = rosterData;
                 while (roster.Rows.Count > actors.Count)
                     roster.Rows.RemoveAt(roster.Rows.Count - 1);

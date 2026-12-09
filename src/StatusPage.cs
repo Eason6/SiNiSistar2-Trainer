@@ -133,7 +133,7 @@ namespace SiNiSistar2Trainer
             {
                 var files=new ListBox{Dock=DockStyle.Fill,HorizontalScrollbar=true};
                 foreach(var f in StatusInstaller.Files) files.Items.Add(f.Path);
-                var h=new Label{Dock=DockStyle.Top,Height=64,Text=root+"\r\nMelonLoader 0.7.3 · .NET 6.0.36 x64 · Sanctum Status 2.6.2\r\n文件 "+files.Items.Count+" 项，相同文件将复用。"};
+                var h=new Label{Dock=DockStyle.Top,Height=64,Text=root+"\r\nMelonLoader 0.7.3 · .NET 6.0.36 x64 · Sanctum Status 2.7.0\r\n文件 "+files.Items.Count+" 项，相同文件将复用。"};
                 var mods=Directory.Exists(Path.Combine(root,"Mods"))?Directory.GetFiles(Path.Combine(root,"Mods"),"*.dll"):new string[0];
                 if(mods.Length>0) {h.Height+=22;h.Text+="\r\n已有插件："+string.Join("、",mods.Select(Path.GetFileName));}
                 var ok=new FeedbackButton{Text="确认初始化",Dock=DockStyle.Bottom,Height=33,DialogResult=DialogResult.OK};d.Controls.Add(files);d.Controls.Add(h);d.Controls.Add(ok);

@@ -110,11 +110,15 @@ namespace Sanctum.Game
     internal sealed partial class Arena
     {
         internal void Reset(){} internal void Shutdown(){} internal void Tick(){} internal void DrawPlacement(){}
+        internal bool SourceLoaded(string name) => false;
+        internal bool SourceUnloaded(string name) => false;
+        void TickPlayer(ArenaFighter unit, float now, float dt) { unit.Tick(null, now, dt); }
         bool armed;
         string result="";
         internal string Handle(string[] parts)
         {
             if(parts[2]=="ARM" && parts.Length==5 && parts[3]=="arena-fixture" && parts[4]=="5"){armed=true;result="armed";}
+            else if(parts[2]=="ARM" && parts.Length==6 && parts[3]=="arena-fixture" && parts[4]=="5" && int.TryParse(parts[5],out int count) && Sanctum.Status.ArenaRules.Fits(2,count)){armed=true;result="batch "+count;}
             else if(parts[2]=="CANCEL" && parts.Length==4 && parts[3]=="arena-fixture"){armed=false;result="canceled";}
             else if(parts[2]=="ORDER" && parts.Length==8)result=string.Join("/",parts.Skip(4));
             else if(parts[2]!="GET")throw new InvalidOperationException("Invalid test command");
@@ -332,6 +336,12 @@ internal class RulesSimulation
             arena.AdvanceFighters(0);
             Check(Math.Abs(fighter.Now - 1) < .00001 && Math.Abs(fighter.TravelTime - 1) < .00001,
                 "arena cooldown and pursuit receive one game second at " + fps + " FPS");
+        }
+        Check(ArenaRules.Fits(0,16) && ArenaRules.Fits(15,1) && !ArenaRules.Fits(15,2) && !ArenaRules.Fits(0,0) && !ArenaRules.Fits(0,17),"arena capacity");
+        for(int n=1; n<=ArenaRules.Capacity; n++)
+        {
+            Check(Math.Abs(ArenaRules.Offset(0,n)+ArenaRules.Offset(n-1,n)) < .00001,"symmetric batch "+n);
+            for(int i=1;i<n;i++) Check(ArenaRules.Offset(i,n)>ArenaRules.Offset(i-1,n),"distinct batch positions");
         }
         CheckOverlay();
         Console.WriteLine("PASS "+checks+" simulated assertions, 70 community IDs");

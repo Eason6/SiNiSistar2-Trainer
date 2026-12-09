@@ -14,6 +14,7 @@ namespace Sanctum.Game
         internal readonly string Name;
         internal readonly EnemyObject Actor;
         internal readonly GameObject Root;
+        internal readonly bool SceneBound;
         readonly DamageSenderCollider[] senders;
         readonly ArenaNativeMove move;
         readonly DamageReceiverCollider[] receivers;
@@ -22,8 +23,8 @@ namespace Sanctum.Game
         float nextAction, nativeEnd;
         bool landed, needsReadback;
         int beforeHit, expectedOpponent;
-        ArenaFighter reservedVictim;
-        int reservedBy;
+        ArenaVictim reservedVictim;
+        internal readonly ArenaVictim AsVictim;
         float expiry;
         string animation = "";
         internal int Target, Hits;
@@ -49,7 +50,7 @@ namespace Sanctum.Game
         {
             get
             {
-                return Actor.Position;
+                return SceneBound ? Actor.transform.position : Actor.Position;
             }
         }
 
@@ -69,15 +70,15 @@ namespace Sanctum.Game
             }
         }
 
-        internal ArenaFighter(int id, string name, EnemyObject source, GameObject parent, Vector3 point)
+        internal ArenaFighter(int id, string name, GameObject templateRoot, int componentIndex, EnemyObject source, GameObject parent, Vector3 point)
         {
             Id = id;
             Name = name;
-            Root = UObj.Instantiate(source.gameObject, parent.transform, false);
+            Root = UObj.Instantiate(templateRoot, parent.transform, false);
             try
             {
                 Root.name = "SanctumArena-" + id;
-                Actor = Root.GetComponent<EnemyObject>();
+                Actor = Root.GetComponentsInChildren<EnemyObject>(true)[componentIndex];
                 if (Actor == null)
                     throw new InvalidOperationException("模板没有敌人组件");
                 // The staging root is inactive. Quarantine scene scripts and colliders before the clone can tick.
@@ -97,26 +98,28 @@ namespace Sanctum.Game
                 Actor.m_IsContinueSaveTarget = false;
                 Actor.IsTempSaveTarget = false;
                 Actor.m_IsEnemyIDOwner = false;
-                Root.transform.position = point;
+                for (var node = Actor.transform; node != null && node != parent.transform; node = node.parent) node.gameObject.SetActive(true);
+                Root.transform.position += point - Actor.transform.position;
                 Root.SetActive(true);
                 parent.SetActive(true);
                 int max = source.HP != null && source.HP.Max > 0 ? source.HP.Max : source.m_MaxHP;
                 if (max <= 0)
                     throw new InvalidOperationException("该模板没有可用的战斗生命值");
-                Actor.SingleSetup();
+                // These encounter controllers initialize from waypoints or pools owned by the original level.
+                SceneBound = Actor.m_EnemyID == Il2Cpp.EnemyID.EnmID_Gravekeeper || Actor.m_EnemyID == Il2Cpp.EnemyID.EnmID_LeechBoss || Actor.m_EnemyID == Il2Cpp.EnemyID.EnmID_Priest_Scythe;
+                if (!SceneBound) Actor.SingleSetup();
                 Actor.Lelia = ManagerList.Object.Lelia;
                 if (Actor.TimeSetting == null)
                     Actor.TimeSetting = ManagerList.Time.GetTimeRate(Actor.TimeType);
-                Actor.Teleport(point, true, false);
-                Actor.SetUpHP();
+                if (SceneBound) Actor.HP = new HP();
+                else { Actor.Teleport(point, true, false); Actor.SetUpHP(); }
                 if (Actor.HP == null)
                     throw new InvalidOperationException("初始化敌人生命值失败");
                 Actor.HP.SetUp(max, max);
-                Actor.StartRunning();
+                if (!SceneBound) Actor.StartRunning();
                 senders = Root.GetComponentsInChildren<DamageSenderCollider>(true).ToArray();
                 receivers = Root.GetComponentsInChildren<DamageReceiverCollider>(true).ToArray();
-                if (receivers.Length == 0)
-                    throw new InvalidOperationException("该模板没有可用的受击部位");
+
                 foreach (var c in receivers)
                 {
                     c.OwnerObject = Actor.Cast<IDamageReceiverOwner>();
@@ -158,6 +161,14 @@ namespace Sanctum.Game
                     }
                 }
 
+                foreach (var line in Root.GetComponentsInChildren<LineRendererToAnimation>(true))
+                    line.enabled = true;
+                if (Actor.m_EnemyID == Il2Cpp.EnemyID.EnmID_LeechBabySplash)
+                {
+                    var sprite = Actor.GetComponentInChildren<SpriteRenderer>(true);
+                    if (sprite != null) sprite.enabled = true;
+                }
+                AsVictim = new ArenaVictim(this, receivers);
                 move = new ArenaNativeMove(Actor);
                 Play(idle);
             }
@@ -189,14 +200,14 @@ namespace Sanctum.Game
                 Play(idle);
         }
 
-        internal void Order(ArenaFighter target, bool native)
+        internal void Order(ArenaVictim target, bool native)
         {
             Stop();
             if (native)
                 move.Start();
             Native = native;
             Target = target.Id;
-            Last = "追击 #" + Target;
+            Last = "追击 " + target.Label;
         }
 
         void Face(float dx)
@@ -237,14 +248,16 @@ namespace Sanctum.Game
             pivot.localScale = scale;
         }
 
-        internal void Tick(ArenaFighter victim, float now, float dt)
+        internal void Tick(ArenaFighter foe, float now, float dt) => Tick(foe.AsVictim, now, dt);
+
+        internal void Tick(ArenaVictim victim, float now, float dt)
         {
             if (needsReadback && expectedOpponent == victim.Id)
             {
                 if (victim.Life < beforeHit)
                 {
                     Hits++;
-                    Last = (Native ? "原生" : "自定义") + "命中 #" + victim.Id + "  −" + (beforeHit - victim.Life);
+                    Last = (Native ? "原生" : "自定义") + "命中 " + victim.Label + "  −" + (beforeHit - victim.Life);
                     ReleaseReservation();
                 }
                 else if (now >= expiry)
@@ -267,10 +280,12 @@ namespace Sanctum.Game
             float dx = b.x - a.x;
             Face(dx);
             float reach = Native ? move.Reach : .68f;
-            if (now >= nativeEnd && (Math.Abs(dx) > reach + .06f || (Native && Math.Abs(dx) < reach - .10f)))
+            if (now >= nativeEnd && (Math.Abs(dx) > reach + .06f || Math.Abs(b.y-a.y) > .5f || Math.Abs(b.z-a.z) > .35f || (Native && Math.Abs(dx) < reach - .10f)))
             {
                 var target = new Vector3(b.x - (Math.Abs(dx) < .001f ? (Id < victim.Id ? 1 : -1) : Math.Sign(dx)) * reach, b.y, b.z);
-                Actor.Teleport(Vector3.MoveTowards(a, target, 2.8f * dt), true, false);
+                var next = Vector3.MoveTowards(a, target, 2.8f * dt);
+                if (SceneBound || Actor.gameObject != Root) Root.transform.position += next - a;
+                else Actor.Teleport(next, true, false);
                 Play(walk);
                 return;
             }
@@ -282,7 +297,7 @@ namespace Sanctum.Game
                 nextAction = now + .9f;
                 Play(attack, true);
                 var damage = DamageParameter.SimpleDamage(Math.Max(1, Math.Min(24, Max / 12)));
-                Submit(victim, victim.Actor.Cast<IDamageReceiverOwner>(), damage, now);
+                Submit(victim, null, damage, now);
                 return;
             }
 
@@ -292,14 +307,14 @@ namespace Sanctum.Game
                 nativeEnd = now + 1.25f;
                 nextAction = now + 1.4f;
                 landed = false;
-                Last = "出招：" + move.Name + " → #" + victim.Id;
+                Last = "出招：" + move.Name + " → " + victim.Label;
             }
 
             if (landed || !move.HitWindow)
                 return;
             var sender = move.Sender;
             var sc = sender.Collider;
-            foreach (var receiver in victim.receivers)
+            foreach (var receiver in victim.Receivers)
             {
                 var rc = receiver.Collider;
                 if (rc == null || !rc.enabled || !rc.gameObject.activeInHierarchy)
@@ -315,11 +330,11 @@ namespace Sanctum.Game
             }
         }
 
-        void Submit(ArenaFighter victim, IDamageReceiverOwner receiver, DamageParameter damage, float now)
+        void Submit(ArenaVictim victim, IDamageReceiverOwner receiver, DamageParameter damage, float now)
         {
-            if (victim.reservedBy != 0 && victim.reservedBy != Id)
+            if (victim.ReservedBy != 0 && victim.ReservedBy != Id)
                 return;
-            victim.reservedBy = Id;
+            victim.ReservedBy = Id;
             reservedVictim = victim;
             beforeHit = victim.Life;
             expectedOpponent = victim.Id;
@@ -327,13 +342,13 @@ namespace Sanctum.Game
             expiry = now + .45f;
             // Native sender-to-enemy routing normally filters allies. Submit its authored parameter only
             // after the actual move window and a penetrating hitbox; the game applies damage to this receiver.
-            ManagerList.Damage.AddDamageToNotPlayerReceiverSimple(receiver, damage);
+            victim.Damage(Actor, receiver, damage);
         }
 
         void ReleaseReservation()
         {
-            if (reservedVictim != null && reservedVictim.reservedBy == Id)
-                reservedVictim.reservedBy = 0;
+            if (reservedVictim != null && reservedVictim.ReservedBy == Id)
+                reservedVictim.ReservedBy = 0;
             needsReadback = false;
             reservedVictim = null;
         }
@@ -346,6 +361,25 @@ namespace Sanctum.Game
                 Root.SetActive(false);
                 UObj.Destroy(Root);
             }
+        }
+    }
+    internal sealed class ArenaVictim
+    {
+        readonly ArenaFighter fighter;
+        internal readonly Lelia Player;
+        internal readonly DamageReceiverCollider[] Receivers;
+        internal int ReservedBy;
+        internal int Id => fighter == null ? Sanctum.Status.ArenaRules.PlayerId : fighter.Id;
+        internal string Label => fighter == null ? "主角" : "#" + fighter.Id;
+        internal int Life => fighter == null ? Player.HP.Current : fighter.Life;
+        internal Vector3 Position => fighter == null ? Player.Position : fighter.Position;
+        internal ArenaVictim(ArenaFighter unit, DamageReceiverCollider[] receivers) { fighter = unit; Receivers = receivers; }
+        internal ArenaVictim(Lelia player) { Player = player; Receivers = player.GetComponentsInChildren<DamageReceiverCollider>(true).ToArray(); }
+        internal void Damage(EnemyObject actor, IDamageReceiverOwner receiver, DamageParameter damage)
+        {
+            if (fighter == null) ManagerList.Damage.AddDamageToLelia(actor.Cast<IDamageSenderOwner>(), damage);
+            else if (fighter.SceneBound) fighter.Actor.HP.Sub(damage.Power, false);
+            else ManagerList.Damage.AddDamageToNotPlayerReceiverSimple(receiver ?? fighter.Actor.Cast<IDamageReceiverOwner>(), damage);
         }
     }
 }

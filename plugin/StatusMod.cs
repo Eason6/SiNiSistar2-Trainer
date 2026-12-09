@@ -14,9 +14,9 @@ using Sanctum.Status;
 using UnityEngine;
 using System.Diagnostics;
 
-[assembly: MelonInfo(typeof(Sanctum.Game.StatusMod), "Sanctum Status", "2.6.2", "Sanctum Trainer Contributors")]
+[assembly: MelonInfo(typeof(Sanctum.Game.StatusMod), "Sanctum Status", "2.7.0", "Sanctum Trainer Contributors")]
 [assembly: MelonGame("Uu", "SiNiSistar2")]
-[assembly: System.Reflection.AssemblyVersion("2.6.2.0")]
+[assembly: System.Reflection.AssemblyVersion("2.7.0.0")]
 
 namespace Sanctum.Game
 {
@@ -63,10 +63,11 @@ namespace Sanctum.Game
         }
         public override void OnSceneWasLoaded(int index, string name)
         {
+            if (arena.SourceLoaded(name)) return;
             if (string.Equals(name, "TitleMenu", StringComparison.OrdinalIgnoreCase)) { loadedSlot = ""; Travel.Map.Cancel(); }
             Reset();
         }
-        public override void OnSceneWasUnloaded(int index, string name) { Travel.ResetPlayer(); arena.Reset(); if (overlay != null) overlay.Collapse(); Reset(); }
+        public override void OnSceneWasUnloaded(int index, string name) { if (arena.SourceUnloaded(name)) return; Travel.ResetPlayer(); arena.Reset(); if (overlay != null) overlay.Collapse(); Reset(); }
         public override void OnApplicationQuit() { stop.Cancel(); Travel.Map.Shutdown(); Travel.ResetPlayer(); arena.Shutdown(); if (overlay != null) overlay.Shutdown(); if (loadObserver != null) loadObserver.Dispose(); }
         void Reset()
         {

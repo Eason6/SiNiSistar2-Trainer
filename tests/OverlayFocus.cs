@@ -41,6 +41,54 @@ internal static class OverlayFocus
         throw new Exception("Timed out waiting for the overlay window state");
     }
 
+    static void CheckOfflinePages(Form trainer, Assembly app)
+    {
+        const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+        var tabs = (TabControl)System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<TabControl>(trainer.Controls));
+        tabs.SelectedIndex = 1;
+        Application.DoEvents();
+        var page = tabs.SelectedTab.Controls[0];
+        var faq = (Button)page.GetType().GetField("faq",fields).GetValue(page);
+        var retry = (Button)page.GetType().GetField("retry",fields).GetValue(page);
+        if (retry.Enabled || !faq.Enabled || retry.Parent != faq.Parent || retry.Right > faq.Left)
+            throw new Exception("Offline FAQ must be immediately to the right of refresh");
+        app.GetType("Sanctum.Status.FeedbackSound",true).GetField("Play",BindingFlags.NonPublic|BindingFlags.Static)
+            .SetValue(null,(Action<bool>)(_=>{}));
+        var grid = (DataGridView)page.GetType().GetField("grid",fields).GetValue(page);
+        grid.CurrentCell = grid.Rows[1].Cells[0];
+        faq.PerformClick();
+        var help = (Form)page.GetType().GetField("faqWindow",fields).GetValue(page);
+        if (help == null || !help.Visible || help.Owner != trainer) throw new Exception("FAQ did not open");
+        var helpTabs = (TabControl)help.Controls[0];
+        var answers = (RichTextBox)helpTabs.TabPages[0].Controls[0];
+        if (!answers.Text.Contains("103") || !answers.Text.Contains("CG")) throw new Exception("Missing status FAQ");
+        helpTabs.SelectedIndex = 1;
+        var results = (ListBox)help.GetType().GetField("results",fields).GetValue(help);
+        var query = (TextBox)help.GetType().GetField("search",fields).GetValue(help);
+        var detail = (RichTextBox)help.GetType().GetField("detail",fields).GetValue(help);
+        if (results.Items.Count != 70 || !detail.Text.Contains("1681275188")) throw new Exception("Wrong initial FAQ selection");
+        query.Text = "926180454";
+        if (results.Items.Count != 1 || !detail.Text.Contains("Lv3") || !detail.Text.Contains("Lv4"))
+            throw new Exception("Stone level lookup failed");
+        query.Text = "no-result";
+        if (results.Items.Count != 0 || !detail.Text.Contains("没有匹配")) throw new Exception("Stale FAQ result");
+        faq.PerformClick();
+        if (trainer.OwnedForms.Length != 1) throw new Exception("Multiple FAQ windows");
+        help.Close();
+        Application.DoEvents();
+        if (page.GetType().GetField("faqWindow",fields).GetValue(page) != null) throw new Exception("FAQ not released");
+
+        tabs.SelectedIndex = 3;
+        Application.DoEvents();
+        var travel = tabs.SelectedTab.Controls[0];
+        foreach (string name in new[]{"map","flight","repeat","aim","attack","lead","apply","restore","speed","height"})
+        {
+            var control = (Control)travel.GetType().GetField(name,fields).GetValue(travel);
+            if (control.Enabled || !control.Visible || control.Width <= 0 || control.Right > control.Parent.ClientSize.Width)
+                throw new Exception("Offline travel layout failed for "+name);
+        }
+    }
+
     static void Check(string exe)
     {
         const BindingFlags instance=BindingFlags.NonPublic|BindingFlags.Instance;
@@ -64,6 +112,7 @@ internal static class OverlayFocus
             restore.Invoke(trainer,new object[]{true});
             Pump(()=>!IsIconic(trainer.Handle));
             if(GetActiveWindow()!=peer.Handle)throw new Exception("Returning to the trainer took focus from another application");
+            CheckOfflinePages(trainer, type.Assembly);
             trainer.Close();peer.Close();
         }
     }
@@ -103,7 +152,7 @@ internal static class OverlayFocus
                     throw new Exception(System.IO.File.Exists(report)?System.IO.File.ReadAllText(report):"Private test desktop verification failed");
             }
             finally{CloseHandle(child.thread);CloseHandle(child.process);}
-            Console.WriteLine("PASS private desktop: minimize, disconnect and explicit restore preserve another application's focus");
+            Console.WriteLine("PASS private desktop: minimize, disconnect and explicit restore preserve another application's focus; offline FAQ navigation and travel layout verified");
             return 0;
         }
         catch(Exception ex){Console.Error.WriteLine(ex.Message);return 1;}

@@ -12,28 +12,4 @@ namespace SiNiSistar2Trainer
             base.OnClick(e);
         }
     }
-
-    internal sealed class FeedbackCheckBox : CheckBox
-    {
-        protected override void OnClick(EventArgs e)
-        {
-            base.OnClick(e);
-            FeedbackSound.Play(Checked);
-        }
-    }
-
-    internal sealed class FeedbackStepper : NumericUpDown
-    {
-        public override void UpButton()
-        {
-            if (Value < Maximum) FeedbackSound.Play(true);
-            base.UpButton();
-        }
-
-        public override void DownButton()
-        {
-            if (Value > Minimum) FeedbackSound.Play(true);
-            base.DownButton();
-        }
-    }
 }

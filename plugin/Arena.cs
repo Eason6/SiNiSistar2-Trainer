@@ -18,14 +18,17 @@ namespace Sanctum.Game
         internal sealed class Template
         {
             public int Id;
-            public string Key, Name, Issue = "";
+            public string Key, Name, Issue = "", Scene, ObjectName, ActorType;
+            public EnemyID Enemy;
+            public GameObject Root;
+            public int ComponentIndex;
             public EnemyObject Source;
             public bool Local;
             public string Origin
             {
                 get
                 {
-                    return Local ? "当前场景" : "已收集";
+                    return Local ? "当前场景" : "物种库";
                 }
             }
         }
@@ -44,11 +47,13 @@ namespace Sanctum.Game
         }
 
         Template armed;
+        int batchSize = 1;
+        Vector3[] pendingPoints;
+        ArenaVictim hero;
         GameObject library;
         GUIStyle placementStyle;
         Font placementFont;
         bool collecting;
-        const int MaxTemplates = 96;
         float nextScan, expires;
         bool catalogued, cursorOwned, wasVisible;
         CursorLockMode previousLock;
@@ -75,45 +80,10 @@ namespace Sanctum.Game
                 UObj.DontDestroyOnLoad(library);
             }
 
-            foreach (var t in Templates)
-                t.Local = false;
-            foreach (var enemy in Resources.FindObjectsOfTypeAll<EnemyObject>())
-            {
-                if (enemy == null || !enemy.gameObject.scene.IsValid() || IsOurs(enemy.transform))
-                    continue;
-                // A boss part that lives underneath another actor is not an independent fighter.
-                var ancestor = enemy.transform.parent;
-                if (ancestor != null && ancestor.GetComponentInParent<EnemyObject>(true) != null)
-                    continue;
-                string objectName = enemy.name.Split('(')[0].Trim();
-                string key = enemy.GetIl2CppType().FullName + "/" + (int)enemy.m_EnemyID + "/" + objectName;
-                var existing = Templates.Find(t => t.Key == key);
-                if (existing != null)
-                {
-                    existing.Local = true;
-                    continue;
-                }
-
-                if (Templates.Count >= MaxTemplates)
-                    continue;
-                if (enemy.GetComponentsInChildren<EnemyObject>(true).Length != 1 || enemy.GetComponentsInChildren<DamageReceiverCollider>(true).Length == 0)
-                    continue;
-                string label = objectName;
-                if (ManagerList.Localize != null && (int)enemy.DisplayEnemyNameID != 0)
-                {
-                    var local = ManagerList.Localize.GetLcText(enemy.DisplayEnemyNameID);
-                    if (!string.IsNullOrWhiteSpace(local) && !local.Contains("[["))
-                        label = local + " (" + objectName + ")";
-                }
-
-                // Cloning below an inactive parent keeps the template dormant across normal scene changes.
-                var copy = UObj.Instantiate(enemy.gameObject, library.transform, false);
-                copy.name = "SanctumArena-Template-" + nextId;
-                var dormant = copy.GetComponent<EnemyObject>();
-                if (enemy.HP != null && enemy.HP.Max > 0)
-                    dormant.m_MaxHP = enemy.HP.Max;
-                Templates.Add(new Template { Id = nextId++, Key = key, Name = label, Source = dormant, Local = true });
-            }
+            EnsureIndex();
+            foreach (var t in Templates) t.Local = false;
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByName(SceneName);
+            if (scene.IsValid() && scene.isLoaded) CaptureScene(scene, true);
 
             catalogued = true;
             return true;
@@ -145,6 +115,7 @@ namespace Sanctum.Game
             }
 
             Units.Clear();
+            hero = null;
             foreach (var h in holders)
                 if (h != null)
                     UObj.Destroy(h);
@@ -173,6 +144,7 @@ namespace Sanctum.Game
         internal void Cancel()
         {
             armed = null;
+            pendingPoints = null;
             if (cursorOwned && Application.isFocused)
             {
                 Cursor.lockState = previousLock;
@@ -181,18 +153,22 @@ namespace Sanctum.Game
             }
         }
 
-        internal void Arm(int id)
+        internal void Arm(int id, int count = 1)
         {
             var t = Templates.Find(x => x.Id == id);
             if (t == null || !Refresh())
                 throw new InvalidOperationException("场景已改变，请刷新");
             if (t.Issue.Length != 0)
                 throw new InvalidOperationException(t.Issue);
-            if (Units.Count >= 16)
-                throw new InvalidOperationException("当前场地已有 16 只，请先移除一个");
+            if (!ArenaRules.Fits(Units.Count, count))
+                throw new InvalidOperationException("场内剩余 " + (ArenaRules.Capacity - Units.Count) + " 个位置，请调整数量");
+            pendingPoints = null;
+            batchSize = count;
+            if (loading != null && loading != t && t.Source == null) throw new InvalidOperationException("正在读取其他物种，请稍候");
             armed = t;
             expires = Time.realtimeSinceStartup + 60;
-            Message = "左键选择位置，右键取消";
+            Message = "左键放置 " + count + " 只，右键取消";
+            if (t.Source == null && loading == null) BeginLoad(t);
         }
 
         internal void Place(float x, float y)
@@ -201,6 +177,7 @@ namespace Sanctum.Game
                 throw new InvalidOperationException("请先选择召唤模板");
             if (float.IsNaN(x) || float.IsNaN(y) || x < 0 || x > 1 || y < 0 || y > 1)
                 throw new InvalidOperationException("落点超出游戏画面");
+            if (pendingPoints != null) return;
             var cam = ManagerList.Camera.MainCamera;
             if (cam == null)
                 throw new InvalidOperationException("场景相机未就绪");
@@ -219,19 +196,43 @@ namespace Sanctum.Game
             var ground = player.ActorHandler == null ? null : player.ActorHandler.GroundCollider3D;
             if (ground == null)
                 throw new InvalidOperationException("请等待角色着地后再选落点");
+            if (!ArenaRules.Fits(Units.Count, batchSize))
+                throw new InvalidOperationException("剩余位置不足，请重新选择数量");
+            var points = new Vector3[batchSize];
+            for (int i = 0; i < points.Length; i++)
             {
-                RaycastHit hit;
-                if (Physics.Raycast(point + Vector3.up * 1.3f, Vector3.down, out hit, 4f, 1 << ground.gameObject.layer, QueryTriggerInteraction.Ignore))
-                    point.y = hit.point.y;
-                else
-                    throw new InvalidOperationException("此处附近没有可站立地面，请重新点地");
+                var slot = point + Vector3.right * ArenaRules.Offset(i, points.Length);
+                if (!Physics.Raycast(slot + Vector3.up * 1.3f, Vector3.down, out RaycastHit hit, 4f, 1 << ground.gameObject.layer, QueryTriggerInteraction.Ignore) || hit.normal.y < .45f)
+                    throw new InvalidOperationException("整批落点需要连续的可站立地面，请重新点地");
+                points[i] = hit.point;
             }
+            if (armed.Source == null)
+            {
+                pendingPoints = points;
+                Message = "已选定落点，正在读取物种；右键可取消";
+                return;
+            }
+            PlaceBatch(points);
+        }
 
+        void PlaceBatch(Vector3[] points)
+        {
+            if (!Playable() || !ArenaRules.Fits(Units.Count, points.Length))
+                throw new InvalidOperationException("场景或剩余位置已改变，请重新选点");
             var t = armed;
+            int start = Units.Count;
+            try
+            {
+                foreach (var pos in points) Spawn(t, pos);
+            }
+            catch
+            {
+                while (Units.Count > start) Order(Units[Units.Count-1].Id, 0, "REMOVE", false);
+                Cancel();
+                throw;
+            }
             Cancel();
-            if (t.Source == null)
-                throw new InvalidOperationException("模板已失效，请重新进入来源场景");
-            Spawn(t, point);
+            Message = "已放置 " + points.Length + " 只 " + t.Name;
         }
 
         void Spawn(Template t, Vector3 point)
@@ -240,7 +241,7 @@ namespace Sanctum.Game
             holder.SetActive(false);
             try
             {
-                var unit = new ArenaFighter(nextId++, t.Name, t.Source, holder, point);
+                var unit = new ArenaFighter(nextId++, t.Name, t.Root, t.ComponentIndex, t.Source, holder, point);
                 holders.Add(holder);
                 Units.Add(unit);
                 Message = "已召唤 #" + unit.Id + " " + t.Name;
@@ -248,7 +249,7 @@ namespace Sanctum.Game
             catch (Exception ex)
             {
                 UObj.Destroy(holder);
-                t.Issue = "当前模板无法独立生成：" + ex.GetBaseException().Message;
+                Message = "当前物种放置失败：" + ex.GetBaseException().Message;
                 throw;
             }
         }
@@ -280,6 +281,17 @@ namespace Sanctum.Game
                 return;
             }
 
+            if (b == ArenaRules.PlayerId)
+            {
+                var player = PlayerTravel.Player();
+                if (act != "ATTACK" || player == null || player.HP == null || player.HP.Current <= 0 || unit.Life <= 0)
+                    throw new InvalidOperationException("主角只能作为存活的单向攻击目标");
+                if (native && !unit.HasNative) throw new InvalidOperationException("该个体没有可用的原生招式");
+                if (hero == null || hero.Player != player) hero = new ArenaVictim(player);
+                try { unit.Order(hero, native); } catch { unit.Stop(); throw; }
+                Message = "#" + a + " → 主角";
+                return;
+            }
             var foe = Units.Find(x => x.Id == b);
             if (foe == null || foe == unit || unit.Life <= 0 || foe.Life <= 0)
                 throw new InvalidOperationException("请选择两只不同且存活的怪物");
@@ -289,9 +301,9 @@ namespace Sanctum.Game
                 throw new InvalidOperationException("所选攻击方没有可用的原生攻击判定，请选其他怪物或自定义模式");
             try
             {
-                unit.Order(foe, native);
+                unit.Order(foe.AsVictim, native);
                 if (act == "DUEL")
-                    foe.Order(unit, native);
+                    foe.Order(unit.AsVictim, native);
             }
             catch
             {
@@ -304,8 +316,15 @@ namespace Sanctum.Game
             Message = (native ? "原生招式" : "自定义对战") + "  #" + a + (act == "DUEL" ? " ↔ " : " → ") + "#" + b;
         }
 
+        void TickPlayer(ArenaFighter unit, float now, float dt)
+        {
+            if (hero == null || hero.Player == null || ManagerList.Object.Lelia != hero.Player || unit.Root == null) unit.Stop();
+            else unit.Tick(hero, now, dt);
+        }
+
         internal void Tick()
         {
+            TickLibrary();
             if (!Armed && cursorOwned && Application.isFocused)
                 CancelCursor();
             if (collecting && !catalogued && Time.realtimeSinceStartup >= nextScan)
@@ -443,6 +462,8 @@ namespace Sanctum.Game
                 float x, y;
                 if (p[2] == "ARM" && p.Length == 5 && int.TryParse(p[4], out a))
                     Arm(a);
+                else if (p[2] == "ARM" && p.Length == 6 && int.TryParse(p[4], out a) && int.TryParse(p[5], out b))
+                    Arm(a, b);
                 else if (p[2] == "CANCEL" && p.Length == 4)
                 {
                     Cancel();

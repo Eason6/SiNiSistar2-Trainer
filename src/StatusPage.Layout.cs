@@ -38,6 +38,8 @@ namespace SiNiSistar2Trainer
 
     internal sealed partial class StatusPage
     {
+        readonly Button faq = new FeedbackButton();
+        StatusFaq faqWindow;
         readonly TextBox search = new TextBox();
         readonly RichTextBox description = new RichTextBox();
         readonly ComboBox filter = new ComboBox();
@@ -181,15 +183,18 @@ namespace SiNiSistar2Trainer
             folders.Controls.Add(paths, 1, 0);
             folders.Controls.Add(browse, 2, 0);
             layout.Controls.Add(folders, 0, 1);
-            var actions = Band(4, 1);
-            SetColumns(actions, 100, 92, 76, -1);
+            var actions = Band(5, 1);
+            SetColumns(actions, 100, 92, 76, 92, -1);
             StyleButton(launch, "启动游戏", true);
             StyleButton(init, "初始化", false);
             StyleButton(retry, "刷新", false);
+            StyleButton(faq, "常见问题", false);
+            faq.Click += delegate { OpenFaq(); };
             tips.SetToolTip(retry, "重新读取状态，重试缺失的数据");
             actions.Controls.Add(launch, 0, 0);
             actions.Controls.Add(init, 1, 0);
             actions.Controls.Add(retry, 2, 0);
+            actions.Controls.Add(faq, 3, 0);
             layout.Controls.Add(actions, 0, 2);
             var tools = Band(4, 1);
             tools.Padding = new Padding(0, Px(7), 0, Px(3));
@@ -262,11 +267,27 @@ namespace SiNiSistar2Trainer
             filter.SelectedIndexChanged += (s, e) => ApplyFilter();
             Disposed += (s, e) =>
             {
+                if (faqWindow != null) faqWindow.Close();
                 tips.Dispose();
                 heading.Dispose();
                 strong.Dispose();
                 body.Dispose();
             };
+        }
+
+        void OpenFaq()
+        {
+            if (faqWindow != null && !faqWindow.IsDisposed)
+            {
+                if (faqWindow.WindowState == FormWindowState.Minimized) faqWindow.WindowState = FormWindowState.Normal;
+                faqWindow.Activate();
+                return;
+            }
+            int index = grid.CurrentCell == null ? -1 : grid.CurrentCell.RowIndex;
+            int id = rows != null && index >= 0 && index < rows.Count ? rows[index].Id : 0;
+            faqWindow = new StatusFaq(id, Screen.FromControl(this).WorkingArea);
+            faqWindow.FormClosed += delegate { faqWindow = null; };
+            faqWindow.Show(FindForm());
         }
 
         [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessageW", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]

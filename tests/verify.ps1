@@ -2,6 +2,22 @@ param([string]$PreviousExe)
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot)
 . .\build.ps1
+Add-Type -Path (Resolve-Path 'obj/inputs/loader/MelonLoader/net472/Mono.Cecil.dll')
+$gameTypes = [Mono.Cecil.AssemblyDefinition]::ReadAssembly((Resolve-Path 'obj/inputs/interop/Il2CppSiNiSistar2.dll').Path)
+try {
+    $enemyIds = @($gameTypes.MainModule.GetType('Il2Cpp.EnemyID').Fields | Where-Object HasConstant | ForEach-Object Name)
+    $sceneIds = @($gameTypes.MainModule.GetType('Il2Cpp.SceneID').Fields | Where-Object HasConstant | ForEach-Object Name)
+    $species = @(Import-Csv 'shared/arena-species.tsv' -Encoding UTF8 -Delimiter ([char]9) -Header Key,ActorId,Scene,ObjectName,ActorType,Label)
+    if (@($species.Key | Sort-Object -Unique).Count -ne $species.Count) { throw 'Duplicate arena catalog key' }
+    foreach ($entry in $species) {
+        if ($entry.ActorId -cnotin $enemyIds -or $entry.Scene -cnotin $sceneIds -or !$entry.ObjectName -or !$entry.ActorType -or !$entry.Label) { throw "Invalid arena catalog source for $($entry.Key)" }
+    }
+    $keys = @($species.Key)
+    foreach ($enemyId in $enemyIds) {
+        if ($enemyId -ne 'None' -and $enemyId.Substring(6) -cnotin $keys) { throw "Missing arena species $enemyId" }
+    }
+    Write-Host "PASS arena catalog: $($species.Count) unique choices, $($enemyIds.Count-1) enemy IDs, source scene mappings"
+} finally { $gameTypes.Dispose() }
 & "$PSScriptRoot\CacheChecks.ps1"
 $d=(Resolve-Path obj\inputs).Path
 $roslyn="$d\roslyn\tasks\net472\csc.exe"
