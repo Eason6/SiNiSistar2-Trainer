@@ -1,4 +1,4 @@
-param([string]$PreviousExe)
+param([string]$PreviousExe,[switch]$KeepFixtures)
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot)
 . .\build.ps1
@@ -37,11 +37,12 @@ $simulation=(Resolve-Path obj\RulesSimulation.dll).Path
 & $dot $simulation
 if($LASTEXITCODE){throw 'Rules simulation failed'}
 $fixture=New-Item -ItemType Directory -Force ('obj\ui-fixture-'+[Guid]::NewGuid().ToString('N'))
-[IO.File]::WriteAllText((Join-Path $fixture.FullName 'build_info.txt'),'simulation')
+& "$PSScriptRoot\DirectoryChecks.ps1" -Exe (Resolve-Path release\SiNiSistar2_Trainer.exe).Path -FixtureRoot (Resolve-Path obj).Path
+[IO.File]::WriteAllText((Join-Path $fixture.FullName 'readme.txt'),'SiNiSistar2 v1.3.1')
 Start-Process $dot -WindowStyle Hidden -ArgumentList ('"'+$simulation+'" --serve "'+$fixture.FullName+'"')
 & .\obj\ClientSmoke.exe (Resolve-Path release\SiNiSistar2_Trainer.exe).Path $fixture.FullName
 if($LASTEXITCODE){throw 'WinForms/pipe simulation failed'}
-& "$PSScriptRoot\InstallerChecks.ps1" -Exe (Resolve-Path release\SiNiSistar2_Trainer.exe).Path -FixtureRoot (Resolve-Path obj).Path -PreviousExe $PreviousExe
+& "$PSScriptRoot\InstallerChecks.ps1" -Exe (Resolve-Path release\SiNiSistar2_Trainer.exe).Path -FixtureRoot (Resolve-Path obj).Path -PreviousExe $PreviousExe -KeepFixtures:$KeepFixtures
 & $roslyn /utf8output /nologo /target:exe /out:obj\OverlayFocus.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll tests\OverlayFocus.cs
 if($LASTEXITCODE){throw 'Could not compile overlay focus test'}
 & .\obj\OverlayFocus.exe (Resolve-Path release\SiNiSistar2_Trainer.exe).Path

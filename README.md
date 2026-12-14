@@ -4,6 +4,14 @@
 
 **[下载 2.7.1 修改器（Windows x64）](https://github.com/Eason6/SiNiSistar2-Trainer/releases/download/v2.7.1/SiNiSistar2_Trainer.exe)** · [SHA-256 校验文件](https://github.com/Eason6/SiNiSistar2-Trainer/releases/download/v2.7.1/SHA256SUMS.txt) · [版本说明](https://github.com/Eason6/SiNiSistar2-Trainer/releases/tag/v2.7.1)
 
+## 2.8.0 本地离线版
+
+本地版支持使用 Unity 2022.3.62 的 Windows x64 游戏。上方公开链接仍为 2.7.1。使用本地版时，请保存并退出游戏，在新版「异常状态」页选择游戏目录，点击「初始化」并确认。已经安装旧版或上次下载失败的玩家同样需要执行一次。游戏启动后，首次生成可能需要一些时间。
+
+- 选择含有 `SiNiSistar2.exe`、`GameAssembly.dll` 和 `SiNiSistar2_Data` 的目录。缺少或读不到 `build_info.txt` 时，会从 `readme.txt` 读取版本。两者均不可用时显示「未知版本」，无需自建文件。
+- 初始化按 `UnityPlayer.dll` 核对引擎版本。遇到其他版本、已修改的工具或冲突配置时会提示原因，请保留原文件并核对路径。
+- 修改器内置 Cpp2IL、StrippedCodeRegSupport 及对应的 Unity 依赖。初始化在游戏目录的 `UserData/Loader.cfg` 中启用 `force_offline_generation`。首次生成无需从 GitHub 下载文件。Steam 登录、授权与游戏自身的网络要求不受此设置影响。
+
 ## 快速开始
 
 1. 下载并打开 `SiNiSistar2_Trainer.exe`。在「异常状态」页确认游戏安装目录；有多个游戏副本时，选择这次要运行的那个。
@@ -62,7 +70,7 @@
 
 页面按 70 个状态 ID 显示名称、游戏读回的等级和可用操作。选中一行可以查看 ID、可设等级、说明和风险。加护可以点另一项互换。危险状态开启前需要确认。游戏可能通过手动或自动存档保存改动，页面中的读回结果只代表本次运行的实际等级。
 
-EXE 内含 MelonLoader 0.7.3、游戏目录专用的 .NET 6.0.36 x64 运行时、插件及许可证。初始化会校验现有文件，相同文件复用，同名冲突会显示路径。首次进入游戏时，MelonLoader 会生成本机互操作程序集，可能需要联网下载生成工具。查看组件清单可打开游戏目录内的 `SanctumTrainer/install-v2.1.tsv`。
+EXE 内含 MelonLoader 0.7.3、游戏目录专用的 .NET 6.0.36 x64 运行时、插件及许可证。初始化会校验现有文件，相同文件复用，同名冲突会显示路径。首次进入游戏时，MelonLoader 会在本机生成互操作程序集。公开版 2.7.1 可能需要联网下载生成工具，本地版 2.8.0 已包含这些文件。组件清单位于游戏目录内的 `SanctumTrainer/install-v2.1.tsv`。加载器首次解压 Unity 依赖后会移除对应的 ZIP，重新初始化时会校验并复用已解压的文件。
 
 ## ✨ 核心特性
 
@@ -109,7 +117,7 @@ GitHub Release 和干净源码构建均使用 Windows 系统提示音。桌面�
 
 1. **杀毒软件 / Windows Defender 误报**
    - 本程序需要调用 Windows API（`OpenProcess` / `ReadProcessMemory` / `WriteProcessMemory`）读写游戏进程内存，且未购买商业代码签名，因此可能触发杀毒软件启发式误报。
-   - 本项目常规功能的代码位于 [src/SiNiSistar2Trainer.cs](src/SiNiSistar2Trainer.cs)，异常状态由游戏端插件提供。初始化仅向游戏目录添加清单内的组件。如有顾虑可直接审阅源码并运行 `build.bat` 自行编译。
+   - 本项目常规功能的代码位于 [src/SiNiSistar2Trainer.cs](src/SiNiSistar2Trainer.cs)，异常状态由游戏端插件提供。初始化在游戏目录内安装清单组件，本地离线版还会设置加载器的离线选项。如有顾虑可直接审阅源码并运行 `build.bat` 自行编译。
 2. **提示「权限不足」无法连接游戏**
    - 若游戏本身以管理员权限运行，请右键 `SiNiSistar2_Trainer.exe` 选择「以管理员身份运行」。
 3. **本工具仅供单机游戏学习研究与个人娱乐使用**，请支持官方正版游戏。
