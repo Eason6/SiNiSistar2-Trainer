@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -9,6 +10,45 @@ using System.Threading.Tasks;
 
 namespace Sanctum.Status
 {
+    internal static class GameBuild
+    {
+        // Both ends of the pipe must use the same label, including on an
+        // installation where optional version files are missing or locked.
+        internal static string Read(string root)
+        {
+            if (string.IsNullOrEmpty(root)) return "";
+            string build = ReadLabel(Path.Combine(root,"build_info.txt"), false);
+            if (build.Length != 0) return build;
+            build = ReadLabel(Path.Combine(root,"readme.txt"), true);
+            return build.Length == 0 ? "未知版本" : build;
+        }
+
+        static string ReadLabel(string path, bool readme)
+        {
+            try
+            {
+                if (!File.Exists(path)) return "";
+                using (var input = new StreamReader(path, Encoding.UTF8, true))
+                {
+                    var buffer = new char[8192];
+                    string text = new string(buffer, 0, input.ReadBlock(buffer, 0, buffer.Length));
+                    if (!readme) return text.Trim();
+                    using (var lines = new StringReader(text))
+                        for (int i=0; i<10; ++i)
+                        {
+                            string line = lines.ReadLine();
+                            if (line == null) break;
+                            var match = Regex.Match(line, @"\d+\.\d+\.\d+");
+                            if (match.Success) return "v" + match.Value;
+                        }
+                }
+            }
+            catch (IOException) { return ""; }
+            catch (UnauthorizedAccessException) { return ""; }
+            return "";
+        }
+    }
+
     [Flags]
     internal enum Assist { None = 0, Flight = 1, Repeat = 2, Aim = 4, Attack = 8, Lead = 16, All = 31 }
 

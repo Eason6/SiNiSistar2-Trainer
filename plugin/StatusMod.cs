@@ -14,9 +14,9 @@ using Sanctum.Status;
 using UnityEngine;
 using System.Diagnostics;
 
-[assembly: MelonInfo(typeof(Sanctum.Game.StatusMod), "Sanctum Status", "2.7.0", "Sanctum Trainer Contributors")]
+[assembly: MelonInfo(typeof(Sanctum.Game.StatusMod), "Sanctum Status", "2.8.0", "Sanctum Trainer Contributors")]
 [assembly: MelonGame("Uu", "SiNiSistar2")]
-[assembly: System.Reflection.AssemblyVersion("2.7.0.0")]
+[assembly: System.Reflection.AssemblyVersion("2.8.0.0")]
 
 namespace Sanctum.Game
 {
@@ -46,7 +46,7 @@ namespace Sanctum.Game
         public override void OnInitializeMelon()
         {
             root = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName);
-            build = File.ReadAllText(Path.Combine(root,"build_info.txt")).Trim();
+            build = GameBuild.Read(root);
             Reset();
             loadObserver = new SaveLoadObserver(ObserveLoadedSlot);
             overlay = new GameOverlay(this);

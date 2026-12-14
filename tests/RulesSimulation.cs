@@ -197,7 +197,7 @@ internal class RulesSimulation
             const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Instance;
             ManagerList.SaveData.Main.LoadedFileName="FileEmpty";
             typeof(StatusMod).GetField("root",flags).SetValue(Mod,args[1]);
-            typeof(StatusMod).GetField("build",flags).SetValue(Mod,"simulation");
+            typeof(StatusMod).GetField("build",flags).SetValue(Mod,GameBuild.Read(args[1]));
             typeof(StatusMod).GetMethod("Reset",flags).Invoke(Mod,null);
             typeof(StatusMod).GetMethod("Listen",flags).Invoke(Mod,null);
             var clock=System.Diagnostics.Stopwatch.StartNew();

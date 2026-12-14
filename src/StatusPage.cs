@@ -38,7 +38,8 @@ namespace SiNiSistar2Trainer
             grid.CellClick+=async (s,e)=>{if(e.RowIndex>=0 && e.ColumnIndex>=2) await Edit(e.RowIndex,e.ColumnIndex);};
             paths.SelectedIndexChanged+=delegate{SelectRoot();};
             browse.Click+=delegate{using(var d=new FolderBrowserDialog{Description="选择 SiNiSistar 2 游戏安装目录"}) if(d.ShowDialog(this)==DialogResult.OK){
-                if(!StatusInstaller.Valid(d.SelectedPath)){outcome.Text="目录无效，未找到游戏及其数据文件";return;}
+                string problem=StatusInstaller.DirectoryProblem(d.SelectedPath);
+                if(problem.Length!=0){outcome.Text=problem;return;}
                 if(!paths.Items.Contains(d.SelectedPath)) paths.Items.Add(d.SelectedPath); paths.SelectedItem=d.SelectedPath;
             }};
             init.Click+=async delegate{await Initialize();};
@@ -56,7 +57,7 @@ namespace SiNiSistar2Trainer
             root=paths.SelectedItem as string ?? "";
             if (!string.Equals(root, previous, StringComparison.OrdinalIgnoreCase) && DirectoryChanged != null)
                 DirectoryChanged(previous,root);
-            build=root.Length>0?File.ReadAllText(Path.Combine(root,"build_info.txt")).Trim():"";
+            build=GameBuild.Read(root);
             ClearLive(root.Length==0?"请选择游戏目录":"等待游戏插件连接");outcome.Text=""; SetBusy(false);
         }
         void ClearLive(string message)
@@ -129,18 +130,18 @@ namespace SiNiSistar2Trainer
         async Task Initialize()
         {
             if(working || root.Length==0)return;
-            using(var d=new Form{Text="确认初始化",StartPosition=FormStartPosition.CenterParent,Size=new Size(590,410),MinimizeBox=false,MaximizeBox=false})
+            using(var d=new Form{Text="确认离线初始化",StartPosition=FormStartPosition.CenterParent,Size=new Size(690,460),MinimizeBox=false,MaximizeBox=false})
             {
                 var files=new ListBox{Dock=DockStyle.Fill,HorizontalScrollbar=true};
                 foreach(var f in StatusInstaller.Files) files.Items.Add(f.Path);
-                var h=new Label{Dock=DockStyle.Top,Height=64,Text=root+"\r\nMelonLoader 0.7.3 · .NET 6.0.36 x64 · Sanctum Status 2.7.0\r\n文件 "+files.Items.Count+" 项，相同文件将复用。"};
+                var h=new Label{Dock=DockStyle.Top,Height=100,Text=root+"\r\nMelonLoader 0.7.3 · .NET 6.0.36 x64 · Sanctum Status 2.8.0\r\n内置 Cpp2IL 和 Unity "+StatusInstaller.UnityVersion+" 依赖，首次启动在本机生成组件。\r\n文件 "+files.Items.Count+" 项，相同文件将复用。另在 UserData\\Loader.cfg 启用离线生成。"};
                 var mods=Directory.Exists(Path.Combine(root,"Mods"))?Directory.GetFiles(Path.Combine(root,"Mods"),"*.dll"):new string[0];
                 if(mods.Length>0) {h.Height+=22;h.Text+="\r\n已有插件："+string.Join("、",mods.Select(Path.GetFileName));}
                 var ok=new FeedbackButton{Text="确认初始化",Dock=DockStyle.Bottom,Height=33,DialogResult=DialogResult.OK};d.Controls.Add(files);d.Controls.Add(h);d.Controls.Add(ok);
                 if(d.ShowDialog(this)!=DialogResult.OK)return;
             }
             SetBusy(true);outcome.Text="";ClearLive("正在校验并部署组件");
-            try{outcome.Text=await Task.Run(()=>StatusInstaller.Install(root));Waiting("已初始化，等待游戏启动");}
+            try{outcome.Text=await Task.Run(()=>StatusInstaller.Install(root));Waiting("已离线初始化，等待游戏启动");}
             catch(Exception ex){Waiting("初始化失败");outcome.Text=ex.GetBaseException().Message;}
             finally{if(!IsDisposed)SetBusy(false);}
         }

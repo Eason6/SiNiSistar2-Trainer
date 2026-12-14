@@ -17,8 +17,8 @@ using Sanctum.Status;
 [assembly: AssemblyTitle("SiNiSistar 2 Sanctum Trainer")]
 [assembly: AssemblyDescription("Universal IL2CPP Auto-Adapting Trainer for SiNiSistar 2")]
 [assembly: AssemblyProduct("SiNiSistar 2 Sanctum Trainer")]
-[assembly: AssemblyVersion("2.7.1.0")]
-[assembly: AssemblyFileVersion("2.7.1.0")]
+[assembly: AssemblyVersion("2.8.0.0")]
+[assembly: AssemblyFileVersion("2.8.0.0")]
 
 namespace SiNiSistar2Trainer
 {
@@ -490,29 +490,7 @@ namespace SiNiSistar2Trainer
         private static string DetectGameVersion(string exePath)
         {
             if (string.IsNullOrEmpty(exePath)) return "";
-            try
-            {
-                string dir = Path.GetDirectoryName(exePath);
-                if (string.IsNullOrEmpty(dir)) return "";
-                string buildInfo = Path.Combine(dir, "build_info.txt");
-                if (File.Exists(buildInfo))
-                {
-                    string txt = File.ReadAllText(buildInfo).Trim();
-                    if (!string.IsNullOrEmpty(txt)) return txt;
-                }
-                string readme = Path.Combine(dir, "readme.txt");
-                if (File.Exists(readme))
-                {
-                    string[] lines = File.ReadAllLines(readme, Encoding.UTF8);
-                    for (int i = 0; i < Math.Min(lines.Length, 10); i++)
-                    {
-                        Match m = Regex.Match(lines[i], @"v?\d+\.\d+\.\d+");
-                        if (m.Success) return m.Value.StartsWith("v") ? m.Value : ("v" + m.Value);
-                    }
-                }
-            }
-            catch { }
-            return "未知版本";
+            return GameBuild.Read(Path.GetDirectoryName(exePath));
         }
 
         private bool ReadBytes(ulong addr, byte[] buf)
