@@ -65,6 +65,7 @@ namespace SiNiSistar2Trainer
             internal string Package, Key, Path, Hash;
         }
         internal static readonly List<FileItem> Files = GetFiles();
+        internal static readonly FileItem UnityArchive = Files.Single(f=>f.Key=="unity.zip");
         static List<FileItem> GetFiles()
         {
             using (var reader = new StreamReader(Resource("payload.tsv"),Encoding.UTF8))
@@ -132,7 +133,9 @@ namespace SiNiSistar2Trainer
                     "8DA9EA96A7F14737F9732A77A321DC613E6AC80BB547CC40CE6C829B2793FB78","15D79FA96281A3A3CE99B4EF7AA302D0F26D89E1C3B40FB47D46DA438957AFD7"}},
                 {"SanctumTrainer/components.txt",new[]{"A155397AC3EE608DD3D767FA64F958EDEF1B18F93033962974C2EE2A41264BA4","53601ECA4E935832D8A10141057FAB0B7206F78CE79C6C620949120EA99455D3","A93921A7B0354A1F12118F0F65B7F2F568FFD21D3CF2E977FF7D3EE9043C6903","AC336B7B33EE1BBCDE921D87A02662E07EA39F22C8A81C0E0F376494B90B93DB","9EAC426028DA6EE85B8C95DE67723EF9DE726CC0718497EF8C2952B802DFF4F4","09187CDED47B1AC872E56A52E510A71C99550957559C2E526B10A3DB200C31F4","C7B282F458213554F4967644D36E4E2AB3E70FCD1D4C155B640EA13C71CE69EB","5E09F1280BD53747EFD754315306DF6EEEED923D2C3C43DEEC19AF356CE54BC2","EF37915C44C595375F81CFE8921FAF6BCD93E85B5374AFF835C5532D423692CF","ABA45469E6416FDA86DA7CE591D940637AAD4D59097004E5E86695D9CEC9878B",
                     "219D59176A0C778AB1C3EC13817E3EFF584C7FF014667FE54A749C31FA260F18",
-                    "A3D5978967D2CD254ECCDEF20DD43EA186F8103AEBC3C95EE583B1CB1D0421CA"}}
+                    "A3D5978967D2CD254ECCDEF20DD43EA186F8103AEBC3C95EE583B1CB1D0421CA",
+                    // Original 2.8.0 offline package.
+                    "44218F76472E6842B9E79953BA7F16787182F44CF0DD298A6180254C55B88272"}}
             };
             const int legacyCount=396;
             bool legacy=previous!=null && previous.Length==legacyCount;
@@ -157,8 +160,9 @@ namespace SiNiSistar2Trainer
                             throw new IOException("安装记录与组件版本不匹配 "+dst);
                         oldHash=old[1]; origin=old[0];
                     }
-                    using(var data=Open(f,loader,runtime))
-                        if(Digest(data)!=f.Hash) throw new InvalidDataException("内置文件校验失败 "+f.Path);
+                    if(f.Package!="external")
+                        using(var data=Open(f,loader,runtime))
+                            if(Digest(data)!=f.Hash) throw new InvalidDataException("内置文件校验失败 "+f.Path);
                     if(Directory.Exists(dst)) throw new IOException("目录与文件同名 "+dst);
                     if(!File.Exists(dst)) missing.Add(f);
                     else using(var data=File.OpenRead(dst))
@@ -173,6 +177,9 @@ namespace SiNiSistar2Trainer
                     journal.Add((origin ?? (missing.Contains(f)?"added":"reused"))+"\t"+f.Hash+"\t"+f.Path);
                 }
                 Action enableOffline=PrepareOffline(root,loader,missing);
+                byte[] unity=null;
+                if(UnityArchive.Package=="external" && missing.Contains(UnityArchive))
+                    unity=AcquireUnity(root);
                 if(gameRunning()) throw new IOException("游戏已启动，请退出后重新初始化");
                 var manifest=Encoding.UTF8.GetBytes(string.Join("\n",journal));
                 if(previous==null) using(var data=new MemoryStream(manifest)) WriteNew(receipt,data,null);
@@ -183,7 +190,8 @@ namespace SiNiSistar2Trainer
                     if(f.Path.Equals("version.dll",StringComparison.OrdinalIgnoreCase)){enableOffline();configured=true;}
                     string expected;
                     upgrades.TryGetValue(f,out expected);
-                    using(var data=Open(f,loader,runtime)) WriteNew(SafePath(root,f.Path),data,f.Hash,expected);
+                    using(var data=f.Package=="external" ? new MemoryStream(unity,false) : Open(f,loader,runtime))
+                        WriteNew(SafePath(root,f.Path),data,f.Hash,expected);
                 }
                 if(!configured)
                 {
@@ -197,7 +205,7 @@ namespace SiNiSistar2Trainer
                     using(var data=new MemoryStream(manifest))WriteNew(receipt,data,null,receiptHash);
                 }
             }
-            return "离线初始化完成，新增 "+missing.Count+" 个文件，复用 "+(Files.Count-missing.Count-upgrades.Count)+" 个。"+
+            return "初始化完成，新增 "+missing.Count+" 个文件，复用 "+(Files.Count-missing.Count-upgrades.Count)+" 个。"+
                 (upgrades.Count==0?"":"已更新 "+upgrades.Count+" 个组件。");
         }
         static void WriteNew(string path,Stream data,string hash,string expected=null)

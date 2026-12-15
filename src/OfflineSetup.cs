@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Net;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -15,6 +16,50 @@ namespace SiNiSistar2Trainer
         internal const string UnityVersion = "2022.3.62";
         const string DumperVersion = "2022.1.0-pre-release.21";
         const string Generator = "MelonLoader/Dependencies/Il2CppAssemblyGenerator/";
+        const string UnityUrl = "https://github.com/LavaGang/MelonLoader.UnityDependencies/releases/download/"+UnityVersion+"/Managed.zip";
+
+        static byte[] ReadUnity(Stream input)
+        {
+            // Bound the read even when an endpoint has no Content-Length.
+            var bytes=new byte[1914334];
+            int offset=0;
+            while(offset<bytes.Length)
+            {
+                int n=input.Read(bytes,offset,bytes.Length-offset);
+                if(n==0) break;
+                offset+=n;
+            }
+            if(offset!=bytes.Length || input.ReadByte()!=-1 || Digest(new MemoryStream(bytes))!=UnityArchive.Hash)
+                throw new InvalidDataException("Managed.zip 大小或 SHA-256 校验失败，请核对 Unity "+UnityVersion+" 原包。");
+            return bytes;
+        }
+
+        static byte[] AcquireUnity(string root)
+        {
+            string local=SafePath(root,"Managed.zip");
+            if(Directory.Exists(local)) throw new IOException("目录与文件同名 "+local);
+            if(File.Exists(local))
+                using(var file=File.OpenRead(local)) return ReadUnity(file);
+            try
+            {
+                ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+                var request=WebRequest.CreateHttp(UnityUrl);
+                request.UserAgent="SanctumTrainer/2.8.0";
+                request.Timeout=30000;
+                request.ReadWriteTimeout=20000;
+                using(var response=(HttpWebResponse)request.GetResponse())
+                using(var stream=response.GetResponseStream())
+                {
+                    if(response.ResponseUri.Scheme!=Uri.UriSchemeHttps || response.StatusCode!=HttpStatusCode.OK)
+                        throw new WebException("GitHub 响应无效");
+                    return ReadUnity(stream);
+                }
+            }
+            catch(Exception ex) when(ex is WebException || ex is IOException || ex is InvalidDataException)
+            {
+                throw new IOException("获取 Unity 依赖失败。请按发布页说明将 Managed.zip 放在游戏根目录后重试。"+ex.Message);
+            }
+        }
 
         // Use the TOML parser already in the verified loader archive. Never load
         // code from a game directory selected by the user.
@@ -107,15 +152,16 @@ namespace SiNiSistar2Trainer
                     throw new IOException("已有未确认版本的 Unity 依赖，请先核对 "+folder);
                 return;
             }
-            using(var zip=new ZipArchive(Resource("unity.zip"),ZipArchiveMode.Read))
+            using(var hashes=new StreamReader(Resource("unity-sha256.tsv"),Encoding.UTF8))
             {
-                foreach(var entry in zip.Entries)
+                string line;
+                while((line=hashes.ReadLine())!=null)
                 {
-                    var file=SafePath(root,Generator+"UnityDependencies/"+entry.FullName);
+                    var pair=line.Split('\t');
+                    var file=SafePath(root,Generator+"UnityDependencies/"+pair[0]);
                     if(!File.Exists(file)) throw new IOException("已有 Unity 依赖不完整，缺少 "+file);
-                    using(var expected=entry.Open())
                     using(var actual=File.OpenRead(file))
-                        if(Digest(actual)!=Digest(expected)) throw new IOException("已有 Unity 依赖版本冲突 "+file);
+                        if(Digest(actual)!=pair[1]) throw new IOException("已有 Unity 依赖版本冲突 "+file);
                 }
             }
             missing.RemoveAll(f=>f.Key=="unity.zip");
@@ -128,7 +174,7 @@ namespace SiNiSistar2Trainer
             var info=FileVersionInfo.GetVersionInfo(player);
             string version=info.FileMajorPart+"."+info.FileMinorPart+"."+info.FileBuildPart;
             if(version!=UnityVersion)
-                throw new IOException("当前 Unity "+version+"，离线初始化仅支持 "+UnityVersion+"。未写入文件。");
+                throw new IOException("当前 Unity "+version+"，初始化仅支持 "+UnityVersion+"。未写入文件。");
             CheckUnityCache(root,loader,missing);
             string path=SafePath(root,@"UserData\Loader.cfg");
             if(Directory.Exists(path)) throw new IOException("配置文件路径冲突 "+path);

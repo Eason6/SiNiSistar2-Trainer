@@ -1,3 +1,4 @@
+param([switch]$BundleUnity)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -114,6 +115,25 @@ $embed=@(
 $resources=@("/resource:$inputs\loader.zip,loader.zip","/resource:$inputs\runtime.zip,runtime.zip",'/resource:shared\statuses.tsv,statuses.tsv','/resource:shared\status-guide.txt,status-guide.txt','/resource:obj\payload.tsv,payload.tsv')
 foreach($item in $embed){
     $digest=File-Digest $item[1]
+    if($item[0] -eq 'unity.zip'){
+        # A consumed archive can be checked offline using just the file hashes.
+        $zip=[IO.Compression.ZipFile]::OpenRead($item[1])
+        $sha=[Security.Cryptography.SHA256]::Create()
+        try {
+            $hashes=foreach($entry in $zip.Entries){
+                $inputStream=$entry.Open()
+                try { $entry.FullName + [char]9 + [BitConverter]::ToString($sha.ComputeHash($inputStream)).Replace('-','') }
+                finally { $inputStream.Dispose() }
+            }
+        } finally { $zip.Dispose(); $sha.Dispose() }
+        if($hashes.Count -ne 64){throw 'Unexpected Unity dependency count'}
+        [IO.File]::WriteAllLines((Join-Path $PSScriptRoot 'obj\unity-sha256.tsv'),[string[]]$hashes,(New-Object Text.UTF8Encoding($false)))
+        $resources+='/resource:obj\unity-sha256.tsv,unity-sha256.tsv'
+        if(!$BundleUnity){
+            $lines.Add(('external',$item[0],$item[2],$digest -join [char]9))
+            continue
+        }
+    }
     $lines.Add(('embedded',$item[0],$item[2],$digest -join [char]9))
     $resources+='/resource:'+$item[1]+','+$item[0]
 }

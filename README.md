@@ -1,22 +1,31 @@
 # SiNiSistar 2 · Sanctum Trainer
 
-《SiNiSistar 2》的 Windows 64 位修改器，提供角色数值调整、70 项异常状态、游戏内悬浮菜单、怪物对战、移动与魔箭预瞄。当前发布版本为 **2.7.1**，实机验证使用 Steam 游戏 v1.3.1-2b770f7。
+《SiNiSistar 2》的 Windows 64 位修改器，提供角色数值调整、70 项异常状态、游戏内悬浮菜单、怪物对战、移动与魔箭预瞄。
 
-**[下载 2.7.1 修改器（Windows x64）](https://github.com/Eason6/SiNiSistar2-Trainer/releases/download/v2.7.1/SiNiSistar2_Trainer.exe)** · [SHA-256 校验文件](https://github.com/Eason6/SiNiSistar2-Trainer/releases/download/v2.7.1/SHA256SUMS.txt) · [版本说明](https://github.com/Eason6/SiNiSistar2-Trainer/releases/tag/v2.7.1)
-
-## 2.8.0 本地离线版
-
-本地版支持使用 Unity 2022.3.62 的 Windows x64 游戏。上方公开链接仍为 2.7.1。使用本地版时，请保存并退出游戏，在新版「异常状态」页选择游戏目录，点击「初始化」并确认。已经安装旧版或上次下载失败的玩家同样需要执行一次。游戏启动后，首次生成可能需要一些时间。
-
-- 选择含有 `SiNiSistar2.exe`、`GameAssembly.dll` 和 `SiNiSistar2_Data` 的目录。缺少或读不到 `build_info.txt` 时，会从 `readme.txt` 读取版本。两者均不可用时显示「未知版本」，无需自建文件。
-- 初始化按 `UnityPlayer.dll` 核对引擎版本。遇到其他版本、已修改的工具或冲突配置时会提示原因，请保留原文件并核对路径。
-- 修改器内置 Cpp2IL、StrippedCodeRegSupport 及对应的 Unity 依赖。初始化在游戏目录的 `UserData/Loader.cfg` 中启用 `force_offline_generation`。首次生成无需从 GitHub 下载文件。Steam 登录、授权与游戏自身的网络要求不受此设置影响。
+**[下载 2.8.0 修改器（Windows x64）](https://github.com/Eason6/SiNiSistar2-Trainer/releases/download/v2.8.0/SiNiSistar2_Trainer.exe)** · [SHA-256 校验文件](https://github.com/Eason6/SiNiSistar2-Trainer/releases/download/v2.8.0/SHA256SUMS.txt) · [版本说明](https://github.com/Eason6/SiNiSistar2-Trainer/releases/tag/v2.8.0)
 
 ## 快速开始
 
-1. 下载并打开 `SiNiSistar2_Trainer.exe`。在「异常状态」页确认游戏安装目录；有多个游戏副本时，选择这次要运行的那个。
-2. 首次使用游戏插件或升级旧版时，先保存并退出游戏，点击「初始化」，核对文件清单后确认。若提示已有文件版本冲突，请保留原文件并核对提示路径。
-3. 点击「启动游戏」并读入存档。常规页可调整血蓝和攻击数值；如需在游戏画面里操作，点击修改器右上角的「悬浮球模式」。
+**2.7.1 提示「目录无效」的玩家可以换用 2.8.0。** 新版允许缺少 `build_info.txt`，会尝试从 `readme.txt` 读取游戏版本。两者均不可用时显示「未知版本」，无需自己创建文件。
+
+### 初始化与连续攻击（无后摇）
+
+1. 保存并退出游戏。打开修改器，在「异常状态」页选择 **`SiNiSistar2.exe` 所在的文件夹**。同一层还要有 `GameAssembly.dll` 和 `SiNiSistar2_Data` 文件夹。
+2. 点击「初始化」，核对文件清单后确认。首次使用插件、从旧版升级或上次下载失败时都要执行这一步。如有文件冲突，请保留原文件，核对提示中的路径。
+3. 初始化成功后启动游戏并读档。首次启动需要在本机生成组件，请等待插件连接。打开「移动与传送」，勾选「连续攻击（无后摇）」并点击「应用设置」，按住普攻即可连续出招。
+
+常规页的数值调整可直接连接正在运行的游戏。异常状态、悬浮菜单、斗蛐蛐和移动与传送需要游戏插件。
+
+**DL 版能用吗？** 目录检查不限制购买平台。初始化会通过 `UnityPlayer.dll` 核对引擎版本，目前支持 Unity 2022.3.62。实机测试使用 Steam 游戏 v1.3.1-2b770f7，DL 版尚未实测。如果仍无法初始化，请附上游戏版本、根目录文件列表和完整提示，截图时可遮住个人路径。
+
+### 首次联网与离线安装
+
+GitHub 版内置 Cpp2IL 和 StrippedCodeRegSupport。[Unity 运行库有单独的许可条款](https://github.com/LavaGang/MelonLoader.UnityDependencies#licensing--credits)，因此 GitHub 版不附带 `Managed.zip`。已安装的依赖通过校验后会直接复用。
+
+- **正常联网**时，点击确认初始化后，修改器会在缺少依赖时从 GitHub 下载约 1.9 MB 的 `Managed.zip`，并在写入前校验 SHA-256。
+- **无法联网或下载失败**时，可在能联网的设备上下载 [Unity 2022.3.62 对应的 Managed.zip](https://github.com/LavaGang/MelonLoader.UnityDependencies/releases/download/2022.3.62/Managed.zip)，将原包放在 `SiNiSistar2.exe` 旁边，保留文件名，无需解压。再次点击「初始化」即可。已内置该文件的本地离线版无需另行下载。
+
+原包 SHA-256 为 `E56A9F20544D4B79560DA04BF7745377EC52A3406A62F744B3B41E256E34CAA6`。如果校验失败，请核对下载的文件和版本。初始化会在游戏目录的 `UserData/Loader.cfg` 中启用 `force_offline_generation`，之后加载器在本机生成组件。游戏本身的登录、授权和联网要求不变。
 
 ![修改器常规页预览](assets/preview.png)
 
@@ -70,7 +79,7 @@
 
 页面按 70 个状态 ID 显示名称、游戏读回的等级和可用操作。选中一行可以查看 ID、可设等级、说明和风险。加护可以点另一项互换。危险状态开启前需要确认。游戏可能通过手动或自动存档保存改动，页面中的读回结果只代表本次运行的实际等级。
 
-EXE 内含 MelonLoader 0.7.3、游戏目录专用的 .NET 6.0.36 x64 运行时、插件及许可证。初始化会校验现有文件，相同文件复用，同名冲突会显示路径。首次进入游戏时，MelonLoader 会在本机生成互操作程序集。公开版 2.7.1 可能需要联网下载生成工具，本地版 2.8.0 已包含这些文件。组件清单位于游戏目录内的 `SanctumTrainer/install-v2.1.tsv`。加载器首次解压 Unity 依赖后会移除对应的 ZIP，重新初始化时会校验并复用已解压的文件。
+EXE 内含 MelonLoader 0.7.3、游戏目录专用的 .NET 6.0.36 x64 运行时、插件及许可证。组件清单位于游戏目录内的 `SanctumTrainer/install-v2.1.tsv`。加载器首次解压 Unity 依赖后会移除生成器目录内的 ZIP，重新初始化时会校验并复用已解压的文件。手动放在游戏根目录的 `Managed.zip` 保持原样。
 
 ## ✨ 核心特性
 
@@ -117,7 +126,7 @@ GitHub Release 和干净源码构建均使用 Windows 系统提示音。桌面�
 
 1. **杀毒软件 / Windows Defender 误报**
    - 本程序需要调用 Windows API（`OpenProcess` / `ReadProcessMemory` / `WriteProcessMemory`）读写游戏进程内存，且未购买商业代码签名，因此可能触发杀毒软件启发式误报。
-   - 本项目常规功能的代码位于 [src/SiNiSistar2Trainer.cs](src/SiNiSistar2Trainer.cs)，异常状态由游戏端插件提供。初始化在游戏目录内安装清单组件，本地离线版还会设置加载器的离线选项。如有顾虑可直接审阅源码并运行 `build.bat` 自行编译。
+   - 本项目常规功能的代码位于 [src/SiNiSistar2Trainer.cs](src/SiNiSistar2Trainer.cs)，异常状态由游戏端插件提供。初始化在游戏目录内安装清单组件，并设置加载器的离线生成选项。如有顾虑可直接审阅源码并运行 `build.bat` 自行编译。
 2. **提示「权限不足」无法连接游戏**
    - 若游戏本身以管理员权限运行，请右键 `SiNiSistar2_Trainer.exe` 选择「以管理员身份运行」。
 3. **本工具仅供单机游戏学习研究与个人娱乐使用**，请支持官方正版游戏。

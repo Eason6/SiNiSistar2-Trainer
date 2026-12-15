@@ -130,18 +130,21 @@ namespace SiNiSistar2Trainer
         async Task Initialize()
         {
             if(working || root.Length==0)return;
-            using(var d=new Form{Text="确认离线初始化",StartPosition=FormStartPosition.CenterParent,Size=new Size(690,460),MinimizeBox=false,MaximizeBox=false})
+            using(var d=new Form{Text="确认初始化",StartPosition=FormStartPosition.CenterParent,Size=new Size(690,485),MinimizeBox=false,MaximizeBox=false})
             {
                 var files=new ListBox{Dock=DockStyle.Fill,HorizontalScrollbar=true};
                 foreach(var f in StatusInstaller.Files) files.Items.Add(f.Path);
-                var h=new Label{Dock=DockStyle.Top,Height=100,Text=root+"\r\nMelonLoader 0.7.3 · .NET 6.0.36 x64 · Sanctum Status 2.8.0\r\n内置 Cpp2IL 和 Unity "+StatusInstaller.UnityVersion+" 依赖，首次启动在本机生成组件。\r\n文件 "+files.Items.Count+" 项，相同文件将复用。另在 UserData\\Loader.cfg 启用离线生成。"};
+                string source=StatusInstaller.UnityArchive.Package=="external"
+                    ?"缺少 Unity 依赖时，将从 GitHub 下载 Managed.zip 并校验 SHA-256。\r\n离线使用可预先将原包放在游戏根目录，无需解压。"
+                    :"已内置 Unity 依赖。";
+                var h=new Label{Dock=DockStyle.Top,Height=126,Text=root+"\r\nMelonLoader 0.7.3 · .NET 6.0.36 x64 · Sanctum Status 2.8.0\r\n内置 Cpp2IL，适用于 Unity "+StatusInstaller.UnityVersion+"。\r\n"+source+"\r\n文件 "+files.Items.Count+" 项，相同文件将复用。另在 UserData\\Loader.cfg 启用离线生成。"};
                 var mods=Directory.Exists(Path.Combine(root,"Mods"))?Directory.GetFiles(Path.Combine(root,"Mods"),"*.dll"):new string[0];
                 if(mods.Length>0) {h.Height+=22;h.Text+="\r\n已有插件："+string.Join("、",mods.Select(Path.GetFileName));}
                 var ok=new FeedbackButton{Text="确认初始化",Dock=DockStyle.Bottom,Height=33,DialogResult=DialogResult.OK};d.Controls.Add(files);d.Controls.Add(h);d.Controls.Add(ok);
                 if(d.ShowDialog(this)!=DialogResult.OK)return;
             }
-            SetBusy(true);outcome.Text="";ClearLive("正在校验并部署组件");
-            try{outcome.Text=await Task.Run(()=>StatusInstaller.Install(root));Waiting("已离线初始化，等待游戏启动");}
+            SetBusy(true);outcome.Text="";ClearLive("正在校验并准备依赖，请稍候");
+            try{outcome.Text=await Task.Run(()=>StatusInstaller.Install(root));Waiting("已初始化，等待游戏启动");}
             catch(Exception ex){Waiting("初始化失败");outcome.Text=ex.GetBaseException().Message;}
             finally{if(!IsDisposed)SetBusy(false);}
         }

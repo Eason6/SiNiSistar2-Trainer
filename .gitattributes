@@ -2,3 +2,7 @@
 /LICENSE text eol=crlf
 /notices/AllAbnormalMod-LICENSE.txt text eol=lf
 /notices/components.txt text eol=lf
+# Keep embedded data identical to the Windows release across Git checkouts.
+/shared/statuses.tsv text eol=crlf
+/shared/arena-species.tsv text eol=crlf
+/shared/status-guide.txt text eol=crlf

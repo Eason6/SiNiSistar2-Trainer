@@ -1,4 +1,4 @@
-Sanctum Status 2.8.0 (local offline build)
+Sanctum Status 2.8.0
 SiNiSistar 2 Sanctum Trainer / MIT (licenses/Trainer-MIT.txt)
 Status IDs, names, risk classifications and game rules adapted from AllAbnormalMod 1.0.32 / MIT (licenses/AllAbnormalMod-MIT.txt)
 https://github.com/1579486875/SiNiSistar2-AllAbnormalMod/tree/54dd692668aa1190a03e8278f076b48bec368a9f
@@ -9,6 +9,8 @@ https://dotnet.microsoft.com/download/dotnet/6.0
 Cpp2IL Windows and StrippedCodeRegSupport 2022.1.0-pre-release.21 / MIT (licenses/Cpp2IL-MIT.txt)
 https://github.com/SamboyCoding/Cpp2IL/releases/tag/2022.1.0-pre-release.21
 Unity Runtime Libraries 2022.3.62 (Managed.zip) are Unity Software, subject to Unity terms. Not covered by the trainer MIT license.
+The GitHub executable excludes Managed.zip. Setup reuses a verified cache or uses a user-supplied archive or a verified download from:
+https://github.com/LavaGang/MelonLoader.UnityDependencies/releases/download/2022.3.62/Managed.zip
 https://github.com/LavaGang/MelonLoader.UnityDependencies#licensing--credits
 https://unity.com/legal/terms-of-service
 The loader generates interop assemblies locally on first launch. Game assemblies are not included.

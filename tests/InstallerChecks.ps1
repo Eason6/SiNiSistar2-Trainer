@@ -5,6 +5,8 @@ $run=Join-Path $root ('installer-test-'+[Guid]::NewGuid().ToString('N'))
 $null=New-Item -ItemType Directory -Path $run
 $dir=(New-Item -ItemType Directory -Path (Join-Path $run 'conflict')).FullName
 $app=[Reflection.Assembly]::LoadFrom((Resolve-Path -LiteralPath $Exe).Path)
+if($app.GetManifestResourceNames() -contains 'unity.zip'){throw 'Public build contains the Unity runtime archive'}
+$managed=(Resolve-Path -LiteralPath "$PSScriptRoot\..\obj\inputs\unity-2022.3.62.zip").Path
 $method=$app.GetType('SiNiSistar2Trainer.StatusInstaller').GetMethod('InstallChecked',[Reflection.BindingFlags]'Static,NonPublic')
 $gameRunning=[Func[bool]]{ $false }
 function New-TestPlayer([string]$version) {
@@ -53,10 +55,19 @@ New-Item -ItemType Directory -Force "$dir\SiNiSistar2_Data","$dir\dotnet" | Out-
 foreach($name in 'SiNiSistar2.exe','GameAssembly.dll','build_info.txt'){[IO.File]::WriteAllText("$dir\$name",'fixture')}
 Copy-Item -LiteralPath $player -Destination "$dir\UnityPlayer.dll"
 Add-Type -AssemblyName System.IO.Compression
+$damaged=[IO.File]::ReadAllBytes($managed)
+$damaged[0]=$damaged[0] -bxor 1
+[IO.File]::WriteAllBytes("$dir\Managed.zip",$damaged)
+Verify-Refusal 'SHA-256'
+if((Test-Path "$dir\SanctumTrainer") -or (Test-Path "$dir\version.dll") -or (Test-Path "$dir\MelonLoader") -or (Test-Path "$dir\$config")){throw 'Bad archive caused a partial install'}
+Copy-Item -LiteralPath $managed -Destination "$dir\Managed.zip"
+Write-Host 'PASS public build excludes Unity archive and rejects same-size damaged sidecar before writing'
 $z=New-Object IO.Compression.ZipArchive($app.GetManifestResourceStream('runtime.zip'),[IO.Compression.ZipArchiveMode]::Read)
 $s=$z.GetEntry('LICENSE.txt').Open();$out=[IO.File]::Create("$dir\dotnet\LICENSE.txt")
 try{$s.CopyTo($out)}finally{$out.Dispose();$s.Dispose();$z.Dispose()}
-$a=$method.Invoke($null,@($dir.PSObject.BaseObject,$gameRunning.PSObject.BaseObject));$b=$method.Invoke($null,@($dir.PSObject.BaseObject,$gameRunning.PSObject.BaseObject))
+$a=$method.Invoke($null,@($dir.PSObject.BaseObject,$gameRunning.PSObject.BaseObject))
+[IO.File]::WriteAllBytes("$dir\Managed.zip",$damaged)
+$b=$method.Invoke($null,@($dir.PSObject.BaseObject,$gameRunning.PSObject.BaseObject))
 Confirm-Offline $dir
 if($a -notmatch '新增 399 .+复用 1 ' -or $b -notmatch '新增 0 .+复用 400 '){throw "Unexpected retry: $a / $b"}
 if ($PreviousExe) {
@@ -74,6 +85,7 @@ if ($PreviousExe) {
     $receipt=Join-Path $dir 'SanctumTrainer/install-v2.1.tsv'
     $lines=[IO.File]::ReadAllLines($receipt)
     if($lines.Length -ne 396){throw 'Unexpected old payload count'}
+    Copy-Item -LiteralPath $managed -Destination "$dir\Managed.zip"
     $upgrade=$method.Invoke($null,@($dir.PSObject.BaseObject,$gameRunning.PSObject.BaseObject))
     if($upgrade -notmatch '新增 4 .+复用 394 个' -or $upgrade -notmatch '已更新 2 个组件'){throw "Upgrade failed: $upgrade"}
     Confirm-Offline $dir
@@ -100,7 +112,9 @@ foreach($case in 'unsupported','custom','malformed','foreign','clean') {
     else {
         Copy-Item $player "$dir\UnityPlayer.dll"
         if($case -eq 'clean'){
+            Copy-Item -LiteralPath $managed -Destination "$dir\Managed.zip"
             $null=$method.Invoke($null,@($dir.PSObject.BaseObject,$gameRunning.PSObject.BaseObject))
+            if((Get-FileHash -LiteralPath "$dir\Managed.zip").Hash -ne 'E56A9F20544D4B79560DA04BF7745377EC52A3406A62F744B3B41E256E34CAA6'){throw 'Modified the user archive'}
             Confirm-Offline $dir
             if(Test-Path "$dir\build_info.txt"){throw 'Created an artificial game version'}
             continue
@@ -130,6 +144,7 @@ foreach($name in 'SiNiSistar2.exe','GameAssembly.dll'){[IO.File]::WriteAllText("
 Copy-Item $player "$dir\UnityPlayer.dll"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::ExtractToDirectory($archive,"$dir\$generator\UnityDependencies")
+[IO.File]::WriteAllBytes("$dir\Managed.zip",$damaged)
 $cfg="[loader]`ndebug_mode = true`n[unityengine]`nversion_override = `"`"`n"
 [IO.File]::WriteAllText("$dir\$config",$cfg,[Text.UTF8Encoding]::new($true))
 Verify-Refusal '未确认版本'
